@@ -26,7 +26,7 @@
     body { font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif; color: var(--tinta); }
     h1, h2, h3 { text-wrap: balance; }
     :focus-visible { outline: 3px solid var(--emas); outline-offset: 2px; }
-    section[id] { scroll-margin-top: 5rem; }
+    section[id] { scroll-margin-top: 4rem; }
     /* Batas bawah ukuran huruf supaya tetap terbaca di HP */
     [class*="text-[9px]"], [class*="text-[10px]"], [class*="text-[11px]"] { font-size: 12px !important; line-height: 1.45; }
     .tombol { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.75rem; padding: .55rem 1.15rem; border-radius: .65rem; font-weight: 700; font-size: .925rem; line-height: 1.2; transition: background-color .15s, border-color .15s; }
@@ -37,8 +37,10 @@
     .tombol-garis { border: 1px solid var(--garis); background: #fff; color: var(--biru); }
     .tombol-garis:hover { border-color: var(--biru); }
     .tombol:disabled { opacity: .55; cursor: not-allowed; }
-    .hero { background: var(--biru); position: relative; overflow: hidden; }
-    .daun { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; fill: none; stroke: #7fb0e0; stroke-width: 1.2; opacity: .22; }
+    #panggung video, #panggung iframe, #panggung img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; border: 0; }
+    #daftar-video button { display: flex; align-items: center; gap: .85rem; width: 100%; padding: .5rem; border-radius: .65rem; text-align: left; }
+    #daftar-video button:hover { background: rgb(255 255 255 / .08); }
+    #daftar-video button[aria-current="true"] { background: rgb(255 255 255 / .14); }
     .opsi { display: flex; gap: .75rem; width: 100%; text-align: left; padding: .65rem .85rem; border: 1px solid var(--garis); border-radius: .65rem; font-size: .925rem; transition: border-color .15s, background-color .15s; }
     .opsi:hover:not(:disabled) { border-color: var(--biru); background: #f1f6fc; }
     .opsi.benar { border-color: #15803d; background: #ecfdf3; color: #14532d; font-weight: 700; }
@@ -71,8 +73,9 @@
         <span class="leading-tight"><span class="block text-lg font-extrabold">SINAU</span><span class="block text-xs text-blue-200">KPwBI Jember</span></span>
       </a>
       <nav aria-label="Utama" class="order-last md:order-none w-full md:w-auto md:mr-auto flex flex-wrap text-sm font-semibold -ml-2">
+        <a href="#video" class="px-1.5 sm:px-2.5 py-2 rounded-lg hover:bg-white/10 whitespace-nowrap">Video</a>
         <a href="#materi" class="px-1.5 sm:px-2.5 py-2 rounded-lg hover:bg-white/10 whitespace-nowrap">Materi</a>
-        <a href="#papan" class="px-1.5 sm:px-2.5 py-2 rounded-lg hover:bg-white/10 whitespace-nowrap">Papan skor</a>
+        <a href="#papan" class="px-1.5 sm:px-2.5 py-2 rounded-lg hover:bg-white/10 whitespace-nowrap">Skor</a>
         <button onclick="toggleTrafficModal(true)" class="px-1.5 sm:px-2.5 py-2 rounded-lg hover:bg-white/10 whitespace-nowrap">Statistik</button>
         <a href="https://sekar-arena.web.id/" target="_blank" rel="noopener" class="px-1.5 sm:px-2.5 py-2 rounded-lg hover:bg-white/10 whitespace-nowrap">SEKAR Arena <i class="hidden sm:inline fa-solid fa-arrow-up-right-from-square text-xs text-yellow-400" aria-hidden="true"></i></a>
       </nav>
@@ -97,30 +100,22 @@
     </div>
   </header>
 
-  <section id="atas" class="hero text-white">
-    <svg class="daun" viewBox="0 0 1200 560" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
-      <defs>
-        <g id="d"><path d="M0 0C-62-48-70-150 0-250 70-150 62-48 0 0ZM0 34V-250"/><path d="M0-30Q-28-44-47-76M0-30Q28-44 47-76M0-70Q-30-86-53-122M0-70Q30-86 53-122M0-112Q-27-126-46-164M0-112Q27-126 46-164M0-156Q-18-168-30-200M0-156Q18-168 30-200"/></g>
-      </defs>
-      <use href="#d" transform="translate(1010 330) rotate(-28) scale(1.25)"/><use href="#d" transform="translate(1040 340) rotate(24) scale(1.45)"/><use href="#d" transform="translate(1030 370) rotate(78) scale(1.1)"/><use href="#d" transform="translate(990 370) rotate(-84) scale(1.15)"/><use href="#d" transform="translate(1010 390) rotate(-140) scale(1.05)"/><use href="#d" transform="translate(1040 395) rotate(142) scale(1.2)"/>
-      <use href="#d" transform="translate(40 610) rotate(18) scale(1.1)"/><use href="#d" transform="translate(20 620) rotate(-30) scale(.9)"/><use href="#d" transform="translate(60 620) rotate(66) scale(.95)"/>
-    </svg>
-    <div class="relative max-w-6xl mx-auto px-4 py-12 md:py-16 grid grid-cols-1 gap-10 lg:grid-cols-[1.1fr_1fr] items-center">
-      <div>
-        <h1 class="text-4xl sm:text-5xl font-extrabold leading-[1.1] tracking-tight">Ilmu rekan sekantor, siap kamu pelajari.</h1>
-        <p class="mt-5 text-lg leading-relaxed text-blue-100 max-w-lg">Baca modul, tonton video, lalu uji pemahamanmu lewat kuis. Semuanya dibagikan oleh pegawai KPwBI Jember.</p>
-        <div class="mt-7 flex flex-wrap gap-3">
-          <a href="#materi" class="tombol tombol-emas">Lihat materi</a>
-          <button onclick="handleUploadClick()" class="tombol border border-white/45 hover:bg-white/10">Unggah materi</button>
-        </div>
-        <p class="mt-7 text-sm text-blue-200">SINAU: Sharing Ilmu Nambah wawAsan terpadU</p>
+  <div id="atas" class="max-w-6xl mx-auto w-full px-4 pt-4 sm:pt-6">
+    <h1><img src="banner-sinau.webp" width="1800" height="600" alt="SINAU: Sharing Ilmu Nambah wawasAn terpadU" class="w-full h-auto rounded-xl sm:rounded-2xl"></h1>
+    <div class="py-6 sm:py-8 flex flex-col md:flex-row md:items-center justify-between gap-5">
+      <div class="max-w-2xl">
+        <p class="text-2xl sm:text-3xl font-extrabold leading-tight text-bi-blue">Ilmu rekan sekantor, siap kamu pelajari.</p>
+        <p class="mt-2 text-slate-600 leading-relaxed">Tonton video, baca modul, lalu uji pemahamanmu lewat kuis. Semuanya dibagikan oleh pegawai KPwBI Jember.</p>
       </div>
-      <div id="cuplikan" class="bg-white text-slate-800 rounded-2xl p-5 sm:p-6 min-h-[21rem]"><p class="text-slate-500">Memuat soal...</p></div>
+      <div class="flex flex-wrap gap-3 shrink-0">
+        <a href="#materi" class="tombol tombol-emas">Lihat materi</a>
+        <button onclick="handleUploadClick()" class="tombol tombol-garis">Unggah materi</button>
+      </div>
     </div>
-  </section>
+  </div>
 
   <!-- Pintu ke SEKAR Arena: seluruh baris bisa diklik -->
-  <section class="bg-white border-b border-slate-200">
+  <section class="bg-white border-y border-slate-200">
     <a href="https://sekar-arena.web.id/" target="_blank" rel="noopener" class="group max-w-6xl mx-auto px-4 py-7 flex flex-col sm:flex-row sm:items-center gap-5 sm:gap-8">
       <img src="logo-sekar-arena.webp" width="800" height="292" alt="SEKAR Arena" class="w-56 sm:w-60 h-auto shrink-0">
       <span class="flex-1">
@@ -129,6 +124,19 @@
       </span>
       <span class="tombol tombol-biru shrink-0 group-hover:bg-[#004b91]">Masuk SEKAR Arena <i class="fa-solid fa-arrow-up-right-from-square text-xs text-yellow-400" aria-hidden="true"></i></span>
     </a>
+  </section>
+
+  <section id="video" class="bg-bi-blue-dark text-white hidden">
+    <div class="max-w-6xl mx-auto px-4 py-10 md:py-14">
+      <h2 class="text-3xl font-extrabold">Video pembelajaran</h2>
+      <div class="mt-6 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_22rem] gap-6">
+        <div class="min-w-0">
+          <div id="panggung" class="relative aspect-video rounded-xl overflow-hidden bg-black"></div>
+          <div id="panggung-info" class="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"></div>
+        </div>
+        <ul id="daftar-video" class="space-y-1 lg:max-h-[32rem] lg:overflow-y-auto"></ul>
+      </div>
+    </div>
   </section>
 
   <main class="max-w-6xl mx-auto px-4 py-10 md:py-14 flex-1 w-full grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_19rem]">
@@ -151,6 +159,7 @@
     </section>
 
     <aside class="space-y-10">
+      <div id="cuplikan" class="kartu p-5"><p class="text-slate-600">Memuat soal...</p></div>
       <section id="papan">
         <h2 class="text-xl font-extrabold text-bi-blue">Papan skor</h2>
         <ol id="leaderboard-container" class="mt-3"><li class="text-slate-600">Memuat...</li></ol>
@@ -1552,6 +1561,124 @@ Kembalikan HANYA format JSON Array murni tanpa penjelasan/pembuka/penutup apapun
       }
     };
 
+    // VIDEO DI BERANDA
+    // Drive tidak mengizinkan putar otomatis, jadi yang berputar sendiri adalah potongan
+    // tanpa suara di folder cuplikan/ (nama berkas = ID Drive). Tanpa potongan, tampil gambar saja.
+    const idDrive = (url) => tautanAman(url).match(/drive\.google\.com\/file\/d\/([\w-]+)/)?.[1];
+    const gambarVideo = (url) => idDrive(url) ? `cuplikan/${idDrive(url)}.jpg` : '';
+    // Video baru yang belum punya potongan memakai gambar dari Drive
+    document.addEventListener('error', (e) => {
+      const drive = e.target.dataset?.drive;
+      if (!drive) return;
+      delete e.target.dataset.drive;
+      e.target.src = `https://drive.google.com/thumbnail?id=${drive}&sz=w1280`;
+    }, true);
+    const gerakMinim = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let videoAktif = null;
+    let videoPenuh = false;
+    let dijeda = gerakMinim;
+    let panggungTerlihat = false;
+
+    const daftarVideo = () => cachedMateriList
+      .filter(({ item }) => item.contentType === 'video' && tautanAman(item.link))
+      .sort((a, b) => (b.item.timestamp?.seconds || 0) - (a.item.timestamp?.seconds || 0));
+
+    function pemutarPenuh(item) {
+      const bingkai = document.createElement('iframe');
+      bingkai.src = item.link.includes('drive.google.com') ? item.link.replace(/\/(view|edit).*$/, '/preview') : item.link;
+      bingkai.allow = 'autoplay; fullscreen';
+      bingkai.allowFullscreen = true;
+      bingkai.title = item.judul;
+      return bingkai;
+    }
+
+    function renderVideo() {
+      const daftar = daftarVideo();
+      document.getElementById('video').classList.toggle('hidden', !daftar.length);
+      if (!daftar.length) return;
+      if (!daftar.some(v => v.id === videoAktif)) pilihVideo(daftar[0].id, false);
+      document.getElementById('daftar-video').innerHTML = daftar.map(({ id, item }) => `
+        <li><button onclick="pilihVideo('${id}', true)" aria-current="${id === videoAktif}">
+          <img src="${esc(gambarVideo(item.link))}" data-drive="${esc(idDrive(item.link))}" alt="" class="w-28 aspect-video object-cover rounded-md bg-black shrink-0">
+          <span class="min-w-0"><span class="dua-baris font-bold leading-snug">${esc(item.judul)}</span><span class="block text-sm text-blue-200 mt-0.5">${esc(namaRapi(cariPegawai(item.nip)?.nama || item.pengarang))}</span></span>
+        </button></li>`).join('');
+      renderInfoVideo();
+    }
+
+    function renderInfoVideo() {
+      const item = allMateriData[videoAktif];
+      if (!item) return;
+      const soal = item.questions?.length || 0;
+      document.getElementById('panggung-info').innerHTML = `
+        <div class="min-w-0"><h3 class="text-xl font-bold leading-snug">${esc(item.judul)}</h3><p class="text-blue-200 mt-0.5">${esc(namaRapi(cariPegawai(item.nip)?.nama || item.pengarang))}, ${esc(item.kategori)}</p></div>
+        <div class="flex flex-wrap gap-2 shrink-0">
+          ${videoPenuh ? '' : `<button onclick="pilihVideo('${videoAktif}', true)" class="tombol tombol-emas"><i class="fa-solid fa-play" aria-hidden="true"></i> Tonton lengkap</button>`}
+          ${soal ? `<button onclick="mulaiKuisAI('${videoAktif}')" class="tombol border border-white/45 hover:bg-white/10">Kuis, ${soal} soal</button>` : ''}
+        </div>`;
+    }
+
+    window.pilihVideo = function(id, penuh) {
+      const item = allMateriData[id];
+      const panggung = document.getElementById('panggung');
+      videoAktif = id;
+      videoPenuh = penuh;
+      panggung.innerHTML = '';
+      if (penuh) {
+        panggung.append(pemutarPenuh(item));
+      } else {
+        const poster = document.createElement('img');
+        poster.dataset.drive = idDrive(item.link) || '';
+        poster.src = gambarVideo(item.link);
+        poster.alt = '';
+        panggung.append(poster);
+        const drive = idDrive(item.link);
+        if (drive) {
+          const v = document.createElement('video');
+          Object.assign(v, { muted: true, playsInline: true, preload: 'metadata', src: `cuplikan/${drive}.mp4` });
+          v.addEventListener('error', () => { v.remove(); document.getElementById('btn-jeda')?.remove(); });
+          v.addEventListener('ended', videoBerikutnya);
+          panggung.append(v);
+          panggung.insertAdjacentHTML('beforeend', `<button id="btn-jeda" onclick="jedaCuplikan()" class="absolute right-3 bottom-3 z-10 w-11 h-11 rounded-full bg-black/60 hover:bg-black/80"></button>`);
+        }
+        const buka = document.createElement('button');
+        buka.className = 'absolute inset-0 w-full h-full';
+        buka.setAttribute('aria-label', `Tonton lengkap: ${item.judul}`);
+        buka.onclick = () => pilihVideo(id, true);
+        panggung.append(buka);
+        aturPutar();
+      }
+      document.querySelectorAll('#daftar-video button').forEach(b => b.setAttribute('aria-current', b.getAttribute('onclick').includes(`'${id}'`)));
+      renderInfoVideo();
+    };
+
+    function videoBerikutnya() {
+      const daftar = daftarVideo();
+      const posisi = daftar.findIndex(v => v.id === videoAktif);
+      pilihVideo(daftar[(posisi + 1) % daftar.length].id, false);
+    }
+
+    window.jedaCuplikan = function() {
+      dijeda = !dijeda;
+      aturPutar();
+    };
+
+    function aturPutar() {
+      const v = document.querySelector('#panggung video');
+      const btn = document.getElementById('btn-jeda');
+      if (btn) {
+        btn.innerHTML = `<i class="fa-solid fa-${dijeda ? 'play' : 'pause'}" aria-hidden="true"></i>`;
+        btn.setAttribute('aria-label', dijeda ? 'Putar cuplikan' : 'Jeda cuplikan');
+      }
+      if (!v) return;
+      if (panggungTerlihat && !dijeda) v.play().catch(() => {});
+      else v.pause();
+    }
+
+    new IntersectionObserver(([masukan]) => {
+      panggungTerlihat = masukan.isIntersecting;
+      aturPutar();
+    }, { threshold: 0.5 }).observe(document.getElementById('panggung'));
+
     // CUPLIKAN SOAL DI BERANDA: satu soal asli dari kuis yang belum dikerjakan
     let cuplikan = null;
 
@@ -1648,8 +1775,9 @@ Kembalikan HANYA format JSON Array murni tanpa penjelasan/pembuka/penutup apapun
         card.className = 'kartu overflow-hidden';
         card.innerHTML = `
           ${isVideo && link ? `
-          <button data-putar class="relative aspect-[5/2] w-full bg-bi-blue-dark text-white flex items-center justify-center group" aria-label="Putar video ${esc(item.judul)}">
-            <span class="w-14 h-14 rounded-full bg-yellow-400 text-bi-blue flex items-center justify-center text-xl group-hover:bg-yellow-300"><i class="fa-solid fa-play ml-0.5" aria-hidden="true"></i></span>
+          <button data-putar class="relative aspect-video w-full bg-bi-blue-dark text-white flex items-center justify-center group" aria-label="Putar video ${esc(item.judul)}">
+            <img src="${esc(gambarVideo(link))}" data-drive="${esc(idDrive(link))}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover">
+            <span class="relative w-14 h-14 rounded-full bg-yellow-400 text-bi-blue flex items-center justify-center text-xl group-hover:bg-yellow-300"><i class="fa-solid fa-play ml-0.5" aria-hidden="true"></i></span>
           </button>` : ''}
           <div class="p-5 flex flex-col gap-3 flex-1">
             <div class="flex items-center justify-between gap-2 text-sm text-slate-600">
@@ -1692,12 +1820,8 @@ Kembalikan HANYA format JSON Array murni tanpa penjelasan/pembuka/penutup apapun
           </div>`;
 
         card.querySelector('[data-putar]')?.addEventListener('click', (e) => {
-          const bingkai = document.createElement('iframe');
-          bingkai.src = link.includes('drive.google.com') ? link.replace(/\/(view|edit).*$/, '/preview') : link;
+          const bingkai = pemutarPenuh(item);
           bingkai.className = 'w-full aspect-video border-0 bg-black';
-          bingkai.allow = 'autoplay';
-          bingkai.allowFullscreen = true;
-          bingkai.title = item.judul;
           e.currentTarget.replaceWith(bingkai);
         });
         container.appendChild(card);
@@ -1755,6 +1879,7 @@ Kembalikan HANYA format JSON Array murni tanpa penjelasan/pembuka/penutup apapun
       document.getElementById('analytics-attention-module').innerText = noQuizTitles.length > 0 ? noQuizTitles.slice(0, 2).join(", ") : "Semua modul/video sudah ada kuisnya!";
 
       renderMateriCards(document.getElementById('input-search').value);
+      renderVideo();
       if (!cuplikan) tampilCuplikan();
     });
 
