@@ -1,0 +1,107 @@
+rules_version = '2';
+
+// Aturan akses SINAU. Koleksi yang tidak disebut di sini (termasuk `passwords` lama) tertutup total.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function jalurAkun() { return /databases/$(database)/documents/akun/$(request.auth.uid); }
+    function akun() { return get(jalurAkun()).data; }
+    function masuk() { return request.auth != null && request.auth.token.email_verified == true; }
+    function pegawai() { return masuk() && exists(jalurAkun()) && akun().status == 'aktif'; }
+    function admin() { return pegawai() && akun().get('peran', 'pegawai') == 'admin'; }
+    function pemilik(nip) { return pegawai() && akun().nip == nip; }
+    function berubah() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    function teks(nilai, maks) { return nilai is string && nilai.size() <= maks; }
+
+    // Satu dokumen per akun Google. Admin pertama ditetapkan lewat Firebase Console.
+    match /akun/{uid} {
+      allow read: if admin() || (masuk() && request.auth.uid == uid);
+      allow create: if masuk() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['nip', 'nama', 'email', 'status', 'dibuat'])
+        && request.resource.data.nip is string
+        && request.resource.data.nip.matches('^[0-9]{5}$')
+        && request.resource.data.nip != '00000'
+        && teks(request.resource.data.nama, 80)
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.status == 'menunggu'
+        && request.resource.data.dibuat == request.time;
+      allow update: if admin() && request.auth.uid != uid
+        && berubah().hasOnly(['status', 'peran'])
+        && request.resource.data.status in ['aktif', 'nonaktif', 'menunggu']
+        && request.resource.data.get('peran', 'pegawai') in ['pegawai', 'admin'];
+      allow delete: if (admin() && request.auth.uid != uid)
+        || (masuk() && request.auth.uid == uid && resource.data.status == 'menunggu');
+    }
+
+    match /materi/{id} {
+      function sukaBaru() { return request.resource.data.likes.toSet(); }
+      function sukaLama() { return resource.data.get('likes', []).toSet(); }
+      function komentarBaru() { return request.resource.data.comments.removeAll(resource.data.get('comments', [])); }
+
+      allow read: if true;
+      allow create: if pemilik(request.resource.data.nip)
+        && id.matches('^[A-Za-z0-9_-]+$')
+        && request.resource.data.contentType in ['dokumen', 'video']
+        && teks(request.resource.data.judul, 200)
+        && teks(request.resource.data.kategori, 80)
+        && teks(request.resource.data.isi, 5000)
+        && request.resource.data.link.matches('^https://.*')
+        && request.resource.data.questions == []
+        && request.resource.data.likes == []
+        && request.resource.data.comments == [];
+      allow update: if admin()
+        // Pengunggah memperbaiki keterangan kontennya
+        || (pemilik(resource.data.nip)
+          && berubah().hasOnly(['judul', 'kategori', 'isi'])
+          && teks(request.resource.data.judul, 200)
+          && teks(request.resource.data.kategori, 80)
+          && teks(request.resource.data.isi, 5000))
+        // Suka: hanya NIP sendiri yang boleh ditambah atau dicabut
+        || (pegawai() && berubah().hasOnly(['likes'])
+          && sukaBaru().difference(sukaLama()).hasOnly([akun().nip])
+          && sukaLama().difference(sukaBaru()).hasOnly([akun().nip]))
+        // Komentar: tambah satu, atas nama sendiri, tanpa mengubah yang lama
+        || (pegawai() && berubah().hasOnly(['comments'])
+          && request.resource.data.comments.size() == resource.data.get('comments', []).size() + 1
+          && request.resource.data.comments.hasAll(resource.data.get('comments', []))
+          && komentarBaru().size() == 1
+          && komentarBaru()[0].nip == akun().nip
+          && teks(komentarBaru()[0].teks, 1000));
+      allow delete: if admin() || pemilik(resource.data.nip);
+    }
+
+    // Catatan poin. ID dokumen dikunci supaya tiap unggahan dan kuis hanya dihitung sekali.
+    match /users/{id} {
+      function baru() { return request.resource.data; }
+      function jalurMateri() { return /databases/$(database)/documents/materi/$(baru().materi); }
+
+      allow read: if true;
+      allow create: if (admin() && baru().poin is int && baru().poin >= 0 && baru().poin <= 100)
+        || (pemilik(baru().nip)
+          && baru().keys().hasOnly(['nama', 'nip', 'poin', 'jenis', 'materi'])
+          && teks(baru().nama, 80)
+          && baru().materi is string
+          && ((baru().jenis == 'unggah' && id == 'unggah_' + baru().materi
+              && baru().poin == 50
+              && !exists(jalurMateri())
+              && getAfter(jalurMateri()).data.nip == baru().nip)
+            || (baru().jenis == 'kuis' && id == 'kuis_' + baru().materi + '_' + baru().nip
+              && baru().poin is int && baru().poin >= 0 && baru().poin % 10 == 0
+              && baru().poin <= get(jalurMateri()).data.questions.size() * 10)));
+    }
+
+    match /notifications/{id} {
+      allow read: if pemilik(resource.data.targetNip);
+      allow create: if pegawai()
+        && request.resource.data.keys().hasOnly(['targetNip', 'message', 'read', 'timestamp'])
+        && teks(request.resource.data.message, 500)
+        && request.resource.data.read == false;
+      allow update: if pemilik(resource.data.targetNip) && berubah().hasOnly(['read']);
+    }
+
+    match /analytics/traffic {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['views']) && request.resource.data.views == 1;
+      allow update: if berubah().hasOnly(['views']) && request.resource.data.views == resource.data.views + 1;
+    }
+  }
+}

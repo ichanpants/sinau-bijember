@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Modul, video, dan kuis yang dibagikan pegawai KPwBI Jember.">
   <title>SINAU - Sharing Ilmu Nambah wawAsan terpadU</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -15,246 +16,154 @@
       } } }
     };
   </script>
-  <!-- JSZip: untuk membaca isi file DOCX/PPTX di browser -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-  <!-- pdf.js: untuk membaca teks di dalam file PDF di browser -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script>
-    if (window.pdfjsLib) {
-      pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-    }
-  </script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <style>
-    :root {
-      --bi-blue: #003366;
-      --bi-blue-dark: #002244;
-      --bi-blue-light: #004080;
-      --bi-gold: #D4AF37;
-    }
-    .bg-bi-blue { background-color: var(--bi-blue); }
-    .bg-bi-blue-dark { background-color: var(--bi-blue-dark); }
-    .bg-bi-blue-light { background-color: var(--bi-blue-light); }
-    .text-bi-blue { color: var(--bi-blue); }
-    .text-bi-gold { color: var(--bi-gold); }
-    .border-bi-blue { border-color: var(--bi-blue); }
+    :root { --biru: #003366; --biru-tua: #002244; --emas: #eab308; --garis: #d8e0ea; --tinta: #1c2b3d; --redup: #546579; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif; color: var(--tinta); }
+    h1, h2, h3 { text-wrap: balance; }
+    :focus-visible { outline: 3px solid var(--emas); outline-offset: 2px; }
+    section[id] { scroll-margin-top: 5rem; }
+    /* Batas bawah ukuran huruf supaya tetap terbaca di HP */
+    [class*="text-[9px]"], [class*="text-[10px]"], [class*="text-[11px]"] { font-size: 12px !important; line-height: 1.45; }
+    .tombol { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.75rem; padding: .55rem 1.15rem; border-radius: .65rem; font-weight: 700; font-size: .925rem; line-height: 1.2; transition: background-color .15s, border-color .15s; }
+    .tombol-emas { background: #facc15; color: var(--biru-tua); }
+    .tombol-emas:hover { background: #fde047; }
+    .tombol-biru { background: var(--biru); color: #fff; }
+    .tombol-biru:hover { background: #004b91; }
+    .tombol-garis { border: 1px solid var(--garis); background: #fff; color: var(--biru); }
+    .tombol-garis:hover { border-color: var(--biru); }
+    .tombol:disabled { opacity: .55; cursor: not-allowed; }
+    .hero { background: var(--biru); position: relative; overflow: hidden; }
+    .daun { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; fill: none; stroke: #7fb0e0; stroke-width: 1.2; opacity: .22; }
+    .opsi { display: flex; gap: .75rem; width: 100%; text-align: left; padding: .65rem .85rem; border: 1px solid var(--garis); border-radius: .65rem; font-size: .925rem; transition: border-color .15s, background-color .15s; }
+    .opsi:hover:not(:disabled) { border-color: var(--biru); background: #f1f6fc; }
+    .opsi.benar { border-color: #15803d; background: #ecfdf3; color: #14532d; font-weight: 700; }
+    .opsi.salah { border-color: #be123c; background: #fff1f2; color: #881337; }
+    .pilah { padding: .5rem .9rem; border-radius: 999px; border: 1px solid var(--garis); background: #fff; font-size: .875rem; font-weight: 600; color: var(--redup); white-space: nowrap; }
+    .pilah:hover { border-color: var(--biru); color: var(--biru); }
+    .pilah[aria-pressed="true"] { background: var(--biru); border-color: var(--biru); color: #fff; }
+    .pilah span { font-variant-numeric: tabular-nums; opacity: .75; margin-left: .3rem; }
+    .kartu { background: #fff; border: 1px solid var(--garis); border-radius: .9rem; display: flex; flex-direction: column; }
+    .dua-baris { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    details.menu > summary { list-style: none; cursor: pointer; }
+    details.menu > summary::-webkit-details-marker { display: none; }
+    #pesan { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%); z-index: 80; width: min(30rem, calc(100vw - 2rem)); background: var(--biru-tua); color: #fff; padding: .9rem 1.1rem; border-radius: .75rem; font-size: .925rem; line-height: 1.5; white-space: pre-line; box-shadow: 0 10px 30px rgb(0 20 45 / .35); }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
   </style>
 </head>
-<body class="bg-slate-100 text-gray-800 font-sans min-h-screen flex flex-col">
+<body class="bg-slate-50 min-h-screen flex flex-col">
 
-  <!-- Banner Notifikasi Login Pegawai -->
-  <div id="login-notification-banner" class="hidden bg-emerald-600 text-white text-xs py-2.5 px-4 shadow-lg border-b border-emerald-700 sticky top-0 z-50 transition">
-    <div class="max-w-6xl mx-auto flex justify-between items-center gap-2">
-      <div class="flex items-center gap-2">
-        <i class="fa-solid fa-bell text-yellow-300 text-sm animate-bounce"></i>
-        <span id="login-notification-text">Pemberitahuan Sistem</span>
-      </div>
-      <button onclick="closeNotificationBanner()" class="text-emerald-100 hover:text-white font-bold text-sm px-2">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
+  <div id="login-notification-banner" class="hidden bg-emerald-800 text-white text-sm">
+    <div class="max-w-6xl mx-auto px-4 py-2.5 flex justify-between items-center gap-3">
+      <span id="login-notification-text"></span>
+      <button onclick="closeNotificationBanner()" aria-label="Tutup pemberitahuan" class="p-2"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
     </div>
   </div>
 
-  <!-- Header / Navbar -->
-  <header class="bg-bi-blue text-white shadow-lg sticky top-0 z-40 border-b-2 border-yellow-500">
-    <div class="max-w-6xl mx-auto px-3 sm:px-4 py-2.5 flex justify-between items-center">
-      
-      <!-- Brand & Menu Dropdown Desk -->
-      <div class="flex items-center gap-3 sm:gap-6">
-        <div class="flex items-center gap-2 cursor-pointer" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
-          <i class="fa-solid fa-graduation-cap text-2xl sm:text-3xl text-yellow-400"></i>
-          <div>
-            <h1 class="text-lg sm:text-xl font-bold tracking-wider text-white leading-none">SINAU</h1>
-            <p class="text-[9px] sm:text-[10px] text-blue-200 font-light mt-0.5">KPwBI Jember</p>
+  <header class="bg-bi-blue text-white sticky top-0 z-40 border-b border-white/15">
+    <div class="max-w-6xl mx-auto px-4 py-2.5 flex flex-wrap items-center gap-x-6 gap-y-1">
+      <a href="#atas" class="flex items-center gap-2.5 mr-auto md:mr-0">
+        <i class="fa-solid fa-graduation-cap text-2xl text-yellow-400" aria-hidden="true"></i>
+        <span class="leading-tight"><span class="block text-lg font-extrabold">SINAU</span><span class="block text-xs text-blue-200">KPwBI Jember</span></span>
+      </a>
+      <nav aria-label="Utama" class="order-last md:order-none w-full md:w-auto md:mr-auto flex flex-wrap text-sm font-semibold -ml-2">
+        <a href="#materi" class="px-1.5 sm:px-2.5 py-2 rounded-lg hover:bg-white/10 whitespace-nowrap">Materi</a>
+        <a href="#papan" class="px-1.5 sm:px-2.5 py-2 rounded-lg hover:bg-white/10 whitespace-nowrap">Papan skor</a>
+        <button onclick="toggleTrafficModal(true)" class="px-1.5 sm:px-2.5 py-2 rounded-lg hover:bg-white/10 whitespace-nowrap">Statistik</button>
+        <a href="https://sekar-arena.web.id/" target="_blank" rel="noopener" class="px-1.5 sm:px-2.5 py-2 rounded-lg hover:bg-white/10 whitespace-nowrap">SEKAR Arena <i class="hidden sm:inline fa-solid fa-arrow-up-right-from-square text-xs text-yellow-400" aria-hidden="true"></i></a>
+      </nav>
+      <button id="btn-login-nav" onclick="toggleLoginModal(true)" class="tombol tombol-emas">Masuk</button>
+      <details id="user-info-bar" class="menu relative hidden">
+        <summary class="flex items-center gap-2 rounded-lg border border-white/25 px-3 py-2 text-sm font-semibold hover:bg-white/10">
+          <span id="user-display-name" class="max-w-[7rem] truncate">Pegawai</span>
+          <span class="text-yellow-300 whitespace-nowrap"><span id="user-points">0</span> poin</span>
+          <span id="lencana-antrean" class="hidden bg-yellow-400 text-bi-blue rounded-full px-1.5 text-xs font-bold"></span>
+          <i class="fa-solid fa-chevron-down text-xs" aria-hidden="true"></i>
+        </summary>
+        <div class="absolute right-0 top-full mt-2 w-64 bg-white text-slate-800 rounded-xl shadow-xl border border-slate-200 p-2 text-sm">
+          <div class="px-3 py-2 border-b border-slate-200 mb-1">
+            <p id="profile-full-name" class="font-bold text-bi-blue"></p>
+            <p class="text-slate-600"><span id="user-display-nip"></span>, <span id="profile-unit"></span></p>
           </div>
+          <button onclick="handleUploadClick()" class="w-full text-left px-3 py-2.5 rounded-lg hover:bg-slate-100 font-semibold">Unggah materi</button>
+          <button id="btn-kelola-akun" onclick="toggleAkunModal(true)" class="hidden w-full text-left px-3 py-2.5 rounded-lg hover:bg-slate-100 font-semibold">Kelola akun pegawai</button>
+          <button onclick="logoutPegawai()" class="w-full text-left px-3 py-2.5 rounded-lg hover:bg-slate-100 font-semibold text-red-700">Keluar</button>
         </div>
-
-        <!-- Menu Dropdown Website Desktop -->
-        <nav class="hidden md:flex items-center gap-1 text-xs">
-          <!-- Dropdown Pembelajaran -->
-          <div class="relative group">
-            <button class="px-3 py-2 rounded-lg hover:bg-bi-blue-light font-semibold flex items-center gap-1.5 transition">
-              <i class="fa-solid fa-book text-yellow-400"></i> Modul & Video <i class="fa-solid fa-chevron-down text-[9px] opacity-70"></i>
-            </button>
-            <div class="absolute left-0 top-full pt-1 hidden group-hover:block w-52 z-50">
-              <div class="bg-white text-gray-800 rounded-xl shadow-xl border border-slate-200 py-2 text-xs space-y-1">
-                <a href="#" onclick="filterByMenu('semua')" class="px-4 py-2 hover:bg-blue-50 flex items-center gap-2"><i class="fa-solid fa-list text-bi-blue"></i> Semua Konten Materi</a>
-                <a href="#" onclick="filterByMenu('dokumen')" class="px-4 py-2 hover:bg-blue-50 flex items-center gap-2"><i class="fa-solid fa-file-pdf text-blue-600"></i> Modul Dokumen (PDF/PPT)</a>
-                <a href="#" onclick="filterByMenu('video')" class="px-4 py-2 hover:bg-orange-50 flex items-center gap-2"><i class="fa-solid fa-video text-orange-500"></i> Video Pembelajaran</a>
-                <a href="#" onclick="filterByMenu('kuis')" class="px-4 py-2 hover:bg-yellow-50 flex items-center gap-2 border-t pt-2"><i class="fa-solid fa-brain text-yellow-600"></i> Kuis AI Tersedia</a>
-              </div>
-            </div>
-          </div>
-
-          <!-- Dropdown Analytics Traffic -->
-          <button onclick="toggleTrafficModal(true)" class="px-3 py-2 rounded-lg hover:bg-bi-blue-light font-semibold flex items-center gap-1.5 transition">
-            <i class="fa-solid fa-chart-line text-emerald-400"></i> Analytics Traffic
-          </button>
-
-          <!-- Dropdown Panduan -->
-          <div class="relative group">
-            <button class="px-3 py-2 rounded-lg hover:bg-bi-blue-light font-semibold flex items-center gap-1.5 transition">
-              <i class="fa-solid fa-circle-info text-blue-300"></i> Panduan <i class="fa-solid fa-chevron-down text-[9px] opacity-70"></i>
-            </button>
-            <div class="absolute left-0 top-full pt-1 hidden group-hover:block w-52 z-50">
-              <div class="bg-white text-gray-800 rounded-xl shadow-xl border border-slate-200 py-2 text-xs space-y-1">
-                <a href="#" onclick="alert('Skema Poin Pembelajaran SINAU:\n- Unggah Dokumen / Video = +50 Poin\n- Kuis Terbit oleh Admin = +30 Poin (Pengunggah)\n- Kerjakan Kuis = +10 Poin / Jawaban Benar\n- Beri Feedback & Like = Interaktif!')" class="px-4 py-2 hover:bg-blue-50 flex items-center gap-2"><i class="fa-solid fa-coins text-yellow-500"></i> Ketentuan Poin</a>
-                <a href="#" onclick="alert('Cara Berbagi Modul & Video:\n1. Klik Upload (Khusus Pegawai)\n2. Pilih Jenis: Dokumen atau Video Pembelajaran\n3. Upload File (+50 Poin Instan)\n4. Request Kuis ke WA Admin untuk kuis AI')" class="px-4 py-2 hover:bg-blue-50 flex items-center gap-2"><i class="fa-solid fa-upload text-blue-600"></i> Cara Upload Konten</a>
-              </div>
-            </div>
-          </div>
-        </nav>
-      </div>
-
-      <!-- Right Nav / User Bar -->
-      <div class="flex items-center gap-2 sm:gap-3">
-        <!-- Quick Analytics Icon for Mobile -->
-        <button onclick="toggleTrafficModal(true)" title="Traffic Analytics" class="md:hidden p-1.5 bg-bi-blue-light hover:bg-bi-blue-dark border border-blue-400/30 text-emerald-400 rounded-full text-xs">
-          <i class="fa-solid fa-chart-line"></i>
-        </button>
-
-        <!-- Badge User & Dropdown Profile -->
-        <div id="user-info-bar" class="hidden items-center gap-1.5 sm:gap-2.5">
-          <div class="bg-bi-blue-dark border border-blue-400/30 px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold flex items-center gap-1">
-            <i class="fa-solid fa-coins text-yellow-400 text-xs"></i>
-            <span id="user-points" class="text-yellow-300 font-bold">0</span> <span class="hidden sm:inline">Pts</span>
-          </div>
-
-          <!-- User Dropdown Menu -->
-          <div class="relative group">
-            <button class="bg-bi-blue-light hover:bg-bi-blue-dark px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold border border-blue-400/40 flex items-center gap-1.5 transition">
-              <i class="fa-solid fa-circle-user text-yellow-400 text-xs sm:text-sm"></i>
-              <span id="user-display-name" class="max-w-[70px] sm:max-w-[100px] truncate">Pegawai</span>
-              <span id="superadmin-badge" class="hidden bg-red-500 text-white text-[8px] px-1 rounded uppercase font-black">ADMIN</span>
-              <i class="fa-solid fa-chevron-down text-[8px] opacity-70"></i>
-            </button>
-            <div class="absolute right-0 top-full pt-1 hidden group-hover:block w-52 sm:w-56 z-50">
-              <div class="bg-white text-gray-800 rounded-xl shadow-xl border border-slate-200 p-3 space-y-2 text-xs">
-                <div class="border-b pb-2">
-                  <p id="profile-full-name" class="font-bold text-bi-blue truncate">Nama Pegawai</p>
-                  <p id="user-display-nip" class="text-[10px] text-gray-500">NIP: -</p>
-                  <p id="profile-unit" class="text-[10px] text-gray-500">Unit: -</p>
-                </div>
-                <button id="btn-dropdown-upload" onclick="toggleUploadModal(true)" class="w-full text-left px-2 py-1.5 hover:bg-blue-50 rounded-lg font-semibold text-bi-blue flex items-center gap-2">
-                  <i class="fa-solid fa-cloud-arrow-up text-yellow-600"></i> Upload Modul / Video (+50 Pts)
-                </button>
-                <button onclick="bukaModalGantiPass()" class="w-full text-left px-2 py-1.5 hover:bg-blue-50 rounded-lg font-semibold text-gray-700 flex items-center gap-2">
-                  <i class="fa-solid fa-key text-blue-600"></i> Ubah Password
-                </button>
-                <button onclick="logoutPegawai()" class="w-full text-left px-2 py-1.5 hover:bg-red-50 rounded-lg font-semibold text-red-600 flex items-center gap-2 border-t pt-2">
-                  <i class="fa-solid fa-right-from-bracket"></i> Keluar (Logout)
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <button id="btn-login-nav" onclick="toggleLoginModal(true)" class="bg-yellow-500 hover:bg-yellow-600 text-bi-blue font-bold px-3 sm:px-4 py-1.5 rounded-full text-xs flex items-center gap-1 shadow transition">
-          <i class="fa-solid fa-right-to-bracket"></i> <span>Login</span>
-        </button>
-
-        <button id="btn-upload-nav" onclick="toggleUploadModal(true)" class="hidden bg-yellow-500 hover:bg-yellow-600 text-bi-blue px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs font-bold items-center gap-1 shadow transition">
-          <i class="fa-solid fa-plus-circle text-xs sm:text-sm"></i> <span class="hidden sm:inline">Upload</span>
-        </button>
-      </div>
+      </details>
     </div>
   </header>
 
-  <!-- Main Content -->
-  <main class="max-w-6xl mx-auto px-3 sm:px-4 py-4 sm:py-6 flex-1 grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8 w-full">
-    
-    <div class="lg:col-span-2 space-y-4 sm:space-y-6">
-      
-      <!-- HERO BANNER SPANDUK SINAU v2.0 -->
-      <div class="relative overflow-hidden rounded-xl sm:rounded-2xl shadow-md border border-blue-900 group bg-bi-blue">
-        <img src="Spanduk Modern SINAU v2.0.png" alt="SINAU v2.0 - Sharing Ilmu Nambah wawAsan terpadU" 
-             class="w-full h-auto object-contain rounded-xl sm:rounded-2xl transform transition duration-500 group-hover:scale-[1.01]">
-        
-        <!-- Overlay Tombol Action Cepat -->
-        <div id="hero-upload-btn-container" class="absolute bottom-1.5 right-1.5 sm:bottom-3 sm:right-3 flex items-center gap-1.5">
-          <button onclick="handleUploadClick()" class="bg-yellow-500/90 hover:bg-yellow-500 text-bi-blue px-2 sm:px-3.5 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[9px] sm:text-xs font-bold shadow-md transition flex items-center gap-1 backdrop-blur-xs">
-            <i class="fa-solid fa-cloud-arrow-up text-[10px] sm:text-xs"></i> <span>Upload Modul/Video</span> <span class="hidden sm:inline">(+50 Pts)</span>
-          </button>
+  <section id="atas" class="hero text-white">
+    <svg class="daun" viewBox="0 0 1200 560" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+      <defs>
+        <g id="d"><path d="M0 0C-62-48-70-150 0-250 70-150 62-48 0 0ZM0 34V-250"/><path d="M0-30Q-28-44-47-76M0-30Q28-44 47-76M0-70Q-30-86-53-122M0-70Q30-86 53-122M0-112Q-27-126-46-164M0-112Q27-126 46-164M0-156Q-18-168-30-200M0-156Q18-168 30-200"/></g>
+      </defs>
+      <use href="#d" transform="translate(1010 330) rotate(-28) scale(1.25)"/><use href="#d" transform="translate(1040 340) rotate(24) scale(1.45)"/><use href="#d" transform="translate(1030 370) rotate(78) scale(1.1)"/><use href="#d" transform="translate(990 370) rotate(-84) scale(1.15)"/><use href="#d" transform="translate(1010 390) rotate(-140) scale(1.05)"/><use href="#d" transform="translate(1040 395) rotate(142) scale(1.2)"/>
+      <use href="#d" transform="translate(40 610) rotate(18) scale(1.1)"/><use href="#d" transform="translate(20 620) rotate(-30) scale(.9)"/><use href="#d" transform="translate(60 620) rotate(66) scale(.95)"/>
+    </svg>
+    <div class="relative max-w-6xl mx-auto px-4 py-12 md:py-16 grid grid-cols-1 gap-10 lg:grid-cols-[1.1fr_1fr] items-center">
+      <div>
+        <h1 class="text-4xl sm:text-5xl font-extrabold leading-[1.1] tracking-tight">Ilmu rekan sekantor, siap kamu pelajari.</h1>
+        <p class="mt-5 text-lg leading-relaxed text-blue-100 max-w-lg">Baca modul, tonton video, lalu uji pemahamanmu lewat kuis. Semuanya dibagikan oleh pegawai KPwBI Jember.</p>
+        <div class="mt-7 flex flex-wrap gap-3">
+          <a href="#materi" class="tombol tombol-emas">Lihat materi</a>
+          <button onclick="handleUploadClick()" class="tombol border border-white/45 hover:bg-white/10">Unggah materi</button>
         </div>
+        <p class="mt-7 text-sm text-blue-200">SINAU: Sharing Ilmu Nambah wawAsan terpadU</p>
       </div>
-
-      <!-- Tautan ke SEKAR Arena (platform edukasi eksternal) -->
-      <section class="bg-white p-4 sm:p-5 rounded-xl sm:rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-6">
-        <div>
-          <h2 class="text-sm sm:text-base font-bold text-bi-blue">SEKAR Arena</h2>
-          <p class="text-xs sm:text-sm text-gray-600 mt-0.5">Platform edukasi keuangan digital dan Rupiah untuk masyarakat dan UMKM.</p>
-        </div>
-        <a href="https://sekar-arena.web.id/" target="_blank" rel="noopener"
-           class="shrink-0 w-full sm:w-auto bg-bi-blue hover:bg-bi-blue-dark text-white px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold shadow transition inline-flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500">
-          Buka SEKAR Arena <i class="fa-solid fa-arrow-up-right-from-square text-xs text-yellow-400" aria-hidden="true"></i>
-        </a>
-      </section>
-
-      <!-- Feed Daftar Materi & Search Bar -->
-      <section class="bg-white p-4 sm:p-6 rounded-xl sm:rounded-2xl shadow-sm border border-slate-200 space-y-4">
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-          <div>
-            <h2 class="text-sm sm:text-base font-bold text-bi-blue flex items-center gap-2">
-              <i class="fa-solid fa-fire text-orange-500"></i> Feed Materi & Video Pembelajaran
-            </h2>
-            <p class="text-[10px] sm:text-xs text-gray-500">
-              <span class="inline-block w-2.5 h-2.5 rounded-full bg-blue-600 mr-1"></span>Dokumen Materi &nbsp;
-              <span class="inline-block w-2.5 h-2.5 rounded-full bg-orange-500 mr-1"></span>Video Pembelajaran
-            </p>
-          </div>
-          <!-- Input Search Materi -->
-          <div class="relative w-full sm:w-64">
-            <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-gray-400">
-              <i class="fa-solid fa-search text-xs"></i>
-            </span>
-            <input type="text" id="input-search" oninput="filterMateriList()" placeholder="Cari judul/kategori..." 
-              class="w-full pl-9 pr-3 py-1.5 text-xs border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-800 focus:outline-none">
-          </div>
-        </div>
-
-        <div id="materi-container" class="space-y-4">
-          <p class="text-gray-400 text-xs sm:text-sm italic">Memuat materi dari database...</p>
-        </div>
-      </section>
+      <div id="cuplikan" class="bg-white text-slate-800 rounded-2xl p-5 sm:p-6 min-h-[21rem]"><p class="text-slate-500">Memuat soal...</p></div>
     </div>
+  </section>
 
-    <!-- Sidebar Leaderboard & Traffic Quick Widget -->
-    <aside class="space-y-6">
-      <div class="bg-white p-4 sm:p-6 rounded-xl sm:rounded-2xl shadow-sm border border-slate-200 sticky top-16 sm:top-20 space-y-5 sm:space-y-6">
-        <div>
-          <h2 class="text-sm sm:text-base font-bold text-bi-blue mb-0.5 flex items-center gap-2">
-            <i class="fa-solid fa-trophy text-yellow-500"></i> Leaderboard SINAU
-          </h2>
-          <p class="text-[11px] sm:text-xs text-gray-500 mb-3 sm:mb-4">Peringkat pegawai paling aktif belajar & berbagi ilmu.</p>
-          
-          <div id="leaderboard-container" class="space-y-2">
-            <p class="text-gray-400 text-xs italic">Belum ada aktivitas.</p>
-          </div>
-        </div>
-
-        <!-- Quick Traffic Widget Sidebar -->
-        <div class="bg-slate-50 p-3 sm:p-4 rounded-xl border border-slate-200 space-y-2.5">
-          <div class="flex justify-between items-center border-b pb-2">
-            <h3 class="text-xs font-bold text-bi-blue flex items-center gap-1.5">
-              <i class="fa-solid fa-chart-simple text-emerald-600"></i> Traffic Visitors
-            </h3>
-            <button onclick="toggleTrafficModal(true)" class="text-[10px] text-blue-600 font-semibold hover:underline">Detail Analytics</button>
-          </div>
-          <div class="grid grid-cols-2 gap-2 text-center">
-            <div class="bg-white p-2 rounded-lg border">
-              <p class="text-[9px] sm:text-[10px] text-gray-500">Total Kunjungan</p>
-              <p id="stat-views-count" class="text-xs sm:text-sm font-bold text-bi-blue">0</p>
-            </div>
-            <div class="bg-white p-2 rounded-lg border">
-              <p class="text-[9px] sm:text-[10px] text-gray-500">Dokumen & Video</p>
-              <p id="stat-materi-count" class="text-xs sm:text-sm font-bold text-yellow-600">0</p>
-            </div>
-          </div>
-        </div>
+  <main class="max-w-6xl mx-auto px-4 py-10 md:py-14 flex-1 w-full grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_19rem]">
+    <section id="materi" class="min-w-0">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <h2 class="text-3xl font-extrabold text-bi-blue">Materi</h2>
+        <label class="relative w-full sm:w-72">
+          <span class="sr-only">Cari materi</span>
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-sm" aria-hidden="true"></i>
+          <input type="search" id="input-search" oninput="filterMateriList()" placeholder="Judul, kategori, atau nama" class="w-full pl-10 pr-3 py-2.5 text-base sm:text-sm bg-white border border-slate-300 rounded-lg">
+        </label>
       </div>
-    </aside>
+      <div class="mt-4 flex flex-wrap gap-2" role="group" aria-label="Saring materi">
+        <button class="pilah" data-saring="semua" aria-pressed="true" onclick="filterByMenu('semua')">Semua<span></span></button>
+        <button class="pilah" data-saring="dokumen" aria-pressed="false" onclick="filterByMenu('dokumen')">Dokumen<span></span></button>
+        <button class="pilah" data-saring="video" aria-pressed="false" onclick="filterByMenu('video')">Video<span></span></button>
+        <button class="pilah" data-saring="kuis" aria-pressed="false" onclick="filterByMenu('kuis')">Ada kuis<span></span></button>
+      </div>
+      <div id="materi-container" class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2"><p class="text-slate-600">Memuat materi...</p></div>
+    </section>
 
+    <aside class="space-y-10">
+      <section id="papan">
+        <h2 class="text-xl font-extrabold text-bi-blue">Papan skor</h2>
+        <ol id="leaderboard-container" class="mt-3"><li class="text-slate-600">Memuat...</li></ol>
+        <button id="btn-papan" onclick="togglePapan()" class="hidden mt-3 text-sm font-bold text-bi-blue underline underline-offset-4 py-2">Lihat semua</button>
+      </section>
+      <section>
+        <h2 class="text-xl font-extrabold text-bi-blue">Cara dapat poin</h2>
+        <dl class="mt-3 text-sm">
+          <div class="flex justify-between gap-4 py-2.5 border-b border-slate-200"><dt>Unggah dokumen atau video</dt><dd class="font-bold text-bi-blue">50</dd></div>
+          <div class="flex justify-between gap-4 py-2.5 border-b border-slate-200"><dt>Kuis untuk materimu terbit</dt><dd class="font-bold text-bi-blue">30</dd></div>
+          <div class="flex justify-between gap-4 py-2.5"><dt>Tiap jawaban kuis yang benar</dt><dd class="font-bold text-bi-blue">10</dd></div>
+        </dl>
+      </section>
+    </aside>
   </main>
+
+  <section class="bg-[#dce9f5]">
+    <div class="max-w-6xl mx-auto px-4 py-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div class="max-w-2xl">
+        <h2 class="text-2xl font-extrabold text-bi-blue">Untuk masyarakat dan UMKM: SEKAR Arena</h2>
+        <p class="mt-2 text-slate-700 leading-relaxed">Platform edukasi keuangan digital dan Rupiah dari KPwBI Jember, dengan kuis live, materi, dan latihan pembukuan usaha.</p>
+      </div>
+      <a href="https://sekar-arena.web.id/" target="_blank" rel="noopener" class="tombol tombol-biru shrink-0">Buka SEKAR Arena <i class="hidden sm:inline fa-solid fa-arrow-up-right-from-square text-xs text-yellow-400" aria-hidden="true"></i></a>
+    </div>
+  </section>
 
   <!-- Modal Analytics Traffic & Engagement Pengunjung -->
   <div id="traffic-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden z-50 flex items-center justify-center p-3 sm:p-4">
@@ -334,89 +243,54 @@
         </div>
       </div>
 
-      <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 text-[11px] text-gray-600 space-y-0.5">
-        <p class="font-bold text-bi-blue flex items-center gap-1"><i class="fa-solid fa-shield-halved"></i> Keamanan Server</p>
-        <p class="text-[10px]">Aktivitas terenkripsi internal Firebase KPwBI Jember.</p>
+    </div>
+  </div>
+
+  <!-- Masuk: akun Google, lalu NIP sekali, lalu persetujuan admin -->
+  <div id="login-modal" role="dialog" aria-modal="true" aria-labelledby="login-judul" class="fixed inset-0 bg-slate-900/60 hidden z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex justify-between items-start gap-4">
+        <h3 id="login-judul" class="text-xl font-extrabold text-bi-blue">Masuk ke SINAU</h3>
+        <button onclick="toggleLoginModal(false)" aria-label="Tutup" class="p-2 -m-2 text-slate-500 hover:text-slate-800"><i class="fa-solid fa-xmark text-lg" aria-hidden="true"></i></button>
+      </div>
+
+      <div data-langkah="google">
+        <p class="mt-2 text-slate-600">Pakai akun Google milikmu sendiri. SINAU tidak menyimpan password.</p>
+        <button id="btn-google" onclick="masukGoogle()" class="tombol tombol-biru w-full mt-5"><i class="fa-brands fa-google" aria-hidden="true"></i> Masuk dengan Google</button>
+        <p class="mt-4 text-sm text-slate-600">Tanpa masuk pun kamu tetap bisa membaca materi dan mencoba kuis, hanya poinnya tidak dicatat.</p>
+      </div>
+
+      <form data-langkah="nip" id="form-nip" class="hidden">
+        <p class="mt-2 text-slate-600">Akun <strong data-email class="break-all"></strong> belum terhubung ke data pegawai. Cukup sekali ini saja.</p>
+        <label class="block mt-5 font-semibold text-sm">NIP kamu
+          <input id="daftar-nip" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" required title="NIP terdiri dari 5 angka" class="mt-1 w-full px-3.5 py-2.5 text-base border border-slate-300 rounded-lg">
+        </label>
+        <button class="tombol tombol-biru w-full mt-4">Minta persetujuan admin</button>
+        <button type="button" onclick="keluarAkun()" class="w-full mt-2 py-2.5 text-sm font-semibold text-bi-blue underline underline-offset-4">Pakai akun Google lain</button>
+      </form>
+
+      <div data-langkah="menunggu" class="hidden">
+        <p class="mt-2 text-slate-600">Permintaan untuk <strong data-nama></strong> sudah terkirim. Kamu otomatis masuk begitu admin menyetujui.</p>
+        <button onclick="batalDaftar()" class="tombol tombol-garis w-full mt-5">NIP salah, ulangi</button>
+        <button onclick="keluarAkun()" class="w-full mt-2 py-2.5 text-sm font-semibold text-bi-blue underline underline-offset-4">Pakai akun Google lain</button>
+      </div>
+
+      <div data-langkah="nonaktif" class="hidden">
+        <p class="mt-2 text-slate-600">Akun ini dinonaktifkan. Hubungi admin SINAU bila ini keliru.</p>
+        <button onclick="keluarAkun()" class="tombol tombol-garis w-full mt-5">Pakai akun Google lain</button>
       </div>
     </div>
   </div>
 
-  <!-- Modal Login Pegawai -->
-  <div id="login-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4 border border-slate-200">
-      <div class="text-center space-y-1">
-        <div class="w-10 h-10 sm:w-12 sm:h-12 bg-bi-blue text-yellow-400 rounded-full flex items-center justify-center mx-auto text-lg sm:text-xl shadow">
-          <i class="fa-solid fa-user-lock"></i>
-        </div>
-        <h3 class="text-base sm:text-lg font-bold text-bi-blue">Login Pegawai SINAU</h3>
-        <p class="text-xs text-gray-500">Gunakan NIP dan Password pegawai Anda</p>
+  <!-- Kelola akun (admin) -->
+  <div id="akun-modal" role="dialog" aria-modal="true" aria-labelledby="akun-judul" class="fixed inset-0 bg-slate-900/60 hidden z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-start gap-4">
+        <h3 id="akun-judul" class="text-xl font-extrabold text-bi-blue">Akun pegawai</h3>
+        <button onclick="toggleAkunModal(false)" aria-label="Tutup" class="p-2 -m-2 text-slate-500 hover:text-slate-800"><i class="fa-solid fa-xmark text-lg" aria-hidden="true"></i></button>
       </div>
-
-      <form id="form-login" class="space-y-3">
-        <div>
-          <label class="block text-xs font-semibold text-gray-700 mb-1">NIP Pegawai</label>
-          <input type="text" id="login-nip" placeholder="Contoh: 17241" required 
-            class="w-full px-3.5 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-800 focus:outline-none">
-        </div>
-
-        <div>
-          <div class="flex justify-between items-center mb-1">
-            <label class="block text-xs font-semibold text-gray-700">Password</label>
-            <button type="button" onclick="bukaModalGantiPass()" class="text-[10px] text-blue-600 hover:underline font-semibold">Lupa / Ganti Password?</button>
-          </div>
-          <input type="password" id="login-password" placeholder="Masukkan password" required 
-            class="w-full px-3.5 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-800 focus:outline-none">
-        </div>
-
-        <div class="pt-1 flex flex-col gap-2">
-          <div class="flex gap-2">
-            <button type="button" onclick="toggleLoginModal(false)" class="w-1/3 bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold py-2 rounded-lg text-xs transition">
-              Batal
-            </button>
-            <button type="submit" class="w-2/3 bg-bi-blue hover:bg-bi-blue-dark text-white font-semibold py-2 rounded-lg text-xs transition shadow">
-              <i class="fa-solid fa-right-to-bracket mr-1"></i> Masuk Pegawai
-            </button>
-          </div>
-          <button type="button" onclick="loginSebagaiTamu()" class="w-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold py-2 rounded-lg text-xs transition flex items-center justify-center gap-1.5">
-            <i class="fa-solid fa-user-astronaut"></i> Masuk sebagai User Tamu (Guest)
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Modal Ganti / Lupa Password Firebase -->
-  <div id="reset-pass-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-5 sm:p-6 shadow-2xl space-y-4 border border-slate-200">
-      <div class="flex justify-between items-center border-b pb-2">
-        <h3 class="text-sm font-bold text-bi-blue flex items-center gap-2">
-          <i class="fa-solid fa-key text-yellow-600"></i> Buat / Ganti Password
-        </h3>
-        <button onclick="toggleResetPassModal(false)" class="text-gray-400 hover:text-gray-600 text-lg">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-
-      <form id="form-reset-pass" class="space-y-3">
-        <div>
-          <label class="block text-xs font-semibold text-gray-700 mb-1">NIP Pegawai</label>
-          <input type="text" id="reset-nip" placeholder="Masukkan NIP Anda" required 
-            class="w-full px-3.5 py-2 text-xs border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-800 focus:outline-none">
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-gray-700 mb-1">Password Baru</label>
-          <input type="password" id="reset-pass-new" placeholder="Password baru" required 
-            class="w-full px-3.5 py-2 text-xs border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-800 focus:outline-none">
-        </div>
-
-        <div class="pt-2 flex justify-end gap-2">
-          <button type="button" onclick="toggleResetPassModal(false)" class="px-3 py-1.5 bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold rounded-lg text-xs transition">Batal</button>
-          <button type="submit" id="btn-save-pass" class="px-4 py-1.5 bg-bi-blue hover:bg-bi-blue-dark text-white font-semibold rounded-lg text-xs transition shadow flex items-center gap-1.5">
-            <i class="fa-solid fa-floppy-disk"></i> Simpan Password Baru
-          </button>
-        </div>
-      </form>
+      <p class="mt-2 text-sm text-slate-600">Pastikan langsung ke orangnya bahwa alamat Google itu miliknya sebelum menyetujui. Siapa pun bisa mengetik NIP orang lain.</p>
+      <div id="daftar-akun" class="mt-4"></div>
     </div>
   </div>
 
@@ -645,14 +519,18 @@
     </div>
   </div>
 
-  <footer class="bg-bi-blue-dark text-blue-200 text-[11px] sm:text-xs text-center py-3.5 border-t border-blue-900">
-    SINAU Platform &copy; 2026 - KPwBI Jember
+  <div id="pesan" role="status" aria-live="polite" hidden></div>
+
+  <footer class="bg-bi-blue-dark text-blue-200 text-sm text-center px-4 py-5">
+    &copy; 2026 SINAU, KPwBI Jember
   </footer>
 
   <!-- Firebase SDK & Scripts -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, increment, setDoc, getDoc, query, where, getDocs, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, increment, setDoc, getDoc, query, where, getDocs, arrayUnion, arrayRemove, serverTimestamp, writeBatch } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCot0XGB8--jZrEd_AkC51CbT_UCTTLUpc",
@@ -666,11 +544,25 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    // Semua teks dari database wajib lewat esc() sebelum masuk innerHTML
+    const esc = (t) => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+    const tautanAman = (url) => /^https:\/\//i.test(url || '') ? url : '';
+    const namaRapi = (nama) => String(nama ?? '').toLowerCase().replace(/(^|[\s.])\p{L}/gu, h => h.toUpperCase());
+
+    // Pesan singkat di bawah layar, menggantikan dialog alert() bawaan browser
+    let jedaPesan;
+    function alert(teks) {
+      const el = document.getElementById('pesan');
+      el.textContent = teks;
+      el.hidden = false;
+      clearTimeout(jedaPesan);
+      jedaPesan = setTimeout(() => { el.hidden = true; }, Math.max(4000, teks.length * 70));
+    }
 
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyR30go-8sp-JWqgLQ6qdm1jCru3QoWqZUXHy92JgRT45-_0Jd6AePOQRImJgdS-t00/exec";
 
-    // NIP DUA SUPERADMIN
-    const SUPERADMIN_NIPS = ["17241", "17471"];
     const ADMIN_WA_NUMBERS = {
       mochtar: "6281252777143",
       bayu: "628884082636"
@@ -728,7 +620,9 @@
       {"nip": "17448", "nama": "HARI SUCIONO", "unit": "UPUR", "pangkat": "Pelaksana"}
     ];
 
-    let currentUser = JSON.parse(localStorage.getItem('sinau_user')) || null;
+    const TAMU = DATA_PEGAWAI.find(p => p.nip === "00000");
+    let currentUser = TAMU;
+    localStorage.removeItem('sinau_user'); // sisa sistem login lama
     let cachedMateriList = [];
     let allMateriData = {};
     let currentActiveMateriId = null;
@@ -742,11 +636,11 @@
     let currentSelectedUploadType = "dokumen";
 
     function isGuestUser() {
-      return !currentUser || currentUser.nip === "00000";
+      return currentUser.nip === TAMU.nip;
     }
 
     function isSuperAdmin() {
-      return currentUser && SUPERADMIN_NIPS.includes(currentUser.nip);
+      return currentUser.peran === 'admin';
     }
 
     // TRACKING TRAFFIC PAGEVIEW STATS
@@ -764,7 +658,6 @@
     onSnapshot(doc(db, "analytics", "traffic"), (docSnap) => {
       if (docSnap.exists()) {
         const views = docSnap.data().views || 0;
-        document.getElementById('stat-views-count').innerText = views;
         document.getElementById('modal-stat-views').innerText = views;
       }
     });
@@ -825,7 +718,7 @@
 
           const banner = document.getElementById('login-notification-banner');
           const textEl = document.getElementById('login-notification-text');
-          textEl.innerHTML = `<strong>Kuis / Mention Baru!</strong> ${messages.join(" | ")}`;
+          textEl.innerHTML = `<strong>Baru untukmu:</strong> ${messages.map(esc).join(" | ")}`;
           banner.classList.remove('hidden');
         }
       } catch (err) {
@@ -838,76 +731,26 @@
     };
 
     function updateUIForLogin() {
-      if (currentUser) {
-        document.getElementById('user-info-bar').classList.remove('hidden');
-        document.getElementById('user-info-bar').classList.add('flex');
-        document.getElementById('btn-login-nav').classList.add('hidden');
+      const tamu = isGuestUser();
+      const bar = document.getElementById('user-info-bar');
+      bar.classList.toggle('hidden', tamu);
+      bar.open = false;
+      document.getElementById('btn-login-nav').classList.toggle('hidden', !tamu);
+      document.getElementById('btn-kelola-akun').classList.toggle('hidden', !isSuperAdmin());
 
-        if (isGuestUser()) {
-          document.getElementById('btn-upload-nav').classList.add('hidden');
-          document.getElementById('btn-upload-nav').classList.remove('flex');
-          document.getElementById('btn-dropdown-upload').classList.add('hidden');
-          document.getElementById('hero-upload-btn-container').classList.add('hidden');
-        } else {
-          document.getElementById('btn-upload-nav').classList.remove('hidden');
-          document.getElementById('btn-upload-nav').classList.add('flex');
-          document.getElementById('btn-dropdown-upload').classList.remove('hidden');
-          document.getElementById('hero-upload-btn-container').classList.remove('hidden');
-        }
+      document.getElementById('user-display-name').innerText = namaRapi(currentUser.nama).split(' ')[0];
+      document.getElementById('profile-full-name').innerText = namaRapi(currentUser.nama);
+      document.getElementById('user-display-nip').innerText = `NIP ${currentUser.nip}`;
+      document.getElementById('profile-unit').innerText = currentUser.unit;
+      document.getElementById('upload-author-display').innerText = `${currentUser.nama} (${currentUser.nip})`;
 
-        document.getElementById('user-display-name').innerText = currentUser.nama;
-        document.getElementById('profile-full-name').innerText = currentUser.nama;
-        document.getElementById('user-display-nip').innerText = `NIP: ${currentUser.nip}`;
-        document.getElementById('profile-unit').innerText = `Unit: ${currentUser.unit} (${currentUser.pangkat || 'Pegawai'})`;
-        document.getElementById('upload-author-display').innerText = `${currentUser.nama} (${currentUser.nip})`;
-
-        if (isSuperAdmin()) {
-          document.getElementById('superadmin-badge').classList.remove('hidden');
-        } else {
-          document.getElementById('superadmin-badge').classList.add('hidden');
-        }
-
-        checkUserNotifications();
-      } else {
-        document.getElementById('user-info-bar').classList.add('hidden');
-        document.getElementById('user-info-bar').classList.remove('flex');
-        document.getElementById('btn-login-nav').classList.remove('hidden');
-        document.getElementById('btn-upload-nav').classList.add('hidden');
-        document.getElementById('btn-upload-nav').classList.remove('flex');
-        document.getElementById('hero-upload-btn-container').classList.add('hidden');
-      }
-
-      renderMateriCards(document.getElementById('input-search')?.value || "");
+      renderMateriCards(document.getElementById('input-search').value);
     }
-    updateUIForLogin();
-
-    window.loginSebagaiTamu = function() {
-      const guestObj = DATA_PEGAWAI.find(p => p.nip === "00000");
-      currentUser = guestObj;
-      localStorage.setItem('sinau_user', JSON.stringify(guestObj));
-      updateUIForLogin();
-      toggleLoginModal(false);
-      alert("Anda berhasil masuk sebagai User Tamu (Guest). Selamat membaca materi, menonton video & mengerjakan kuis!");
-    };
 
     window.toggleLoginModal = function(show) {
       const modal = document.getElementById('login-modal');
       if (show) modal.classList.remove('hidden');
       else modal.classList.add('hidden');
-    };
-
-    window.toggleResetPassModal = function(show) {
-      const modal = document.getElementById('reset-pass-modal');
-      if (show) modal.classList.remove('hidden');
-      else modal.classList.add('hidden');
-    };
-
-    window.bukaModalGantiPass = function() {
-      toggleLoginModal(false);
-      if (currentUser && currentUser.nip) {
-        document.getElementById('reset-nip').value = currentUser.nip;
-      }
-      toggleResetPassModal(true);
     };
 
     window.toggleUploadModal = function(show) {
@@ -958,15 +801,8 @@
     };
 
     window.filterByMenu = function(type) {
-      if (type === 'semua') {
-        renderMateriCards("");
-      } else if (type === 'dokumen') {
-        renderMateriCards("[DOKUMEN_ONLY]");
-      } else if (type === 'video') {
-        renderMateriCards("[VIDEO_ONLY]");
-      } else if (type === 'kuis') {
-        renderMateriCards("[KUIS_ONLY]");
-      }
+      saringAktif = type;
+      renderMateriCards(document.getElementById('input-search').value);
     };
 
     window.handleUploadClick = function() {
@@ -978,13 +814,9 @@
       }
     };
 
-    window.logoutPegawai = function() {
-      if (confirm("Apakah Anda yakin ingin keluar dari sistem SINAU?")) {
-        localStorage.removeItem('sinau_user');
-        currentUser = null;
-        updateUIForLogin();
-        alert("Anda telah keluar.");
-      }
+    window.logoutPegawai = async function() {
+      await signOut(auth);
+      alert("Kamu sudah keluar.");
     };
 
     // KIRIM REQUEST KUIS KE WHATSAPP ADMIN
@@ -1031,7 +863,10 @@
     // TOGGLE SEKSI KOMENTAR
     window.toggleCommentsSection = function(materiId) {
       const el = document.getElementById(`comments-section-${materiId}`);
-      if (el) el.classList.toggle('hidden');
+      if (!el) return;
+      const tertutup = el.classList.toggle('hidden');
+      if (tertutup) komentarTerbuka.delete(materiId);
+      else komentarTerbuka.add(materiId);
     };
 
     // AUTO-COMPLETE DROPDOWN MENTION PEGAWAI
@@ -1123,100 +958,175 @@
       }
     };
 
-    // Login Form Submit
-    document.getElementById('form-login').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const nipInput = document.getElementById('login-nip').value.trim();
-      const passInput = document.getElementById('login-password').value.trim();
+    // MASUK DENGAN GOOGLE
+    // Hak akses sebenarnya ditegakkan oleh firestore.rules; kode di sini hanya mengatur tampilan.
+    let akunAuth = null;
+    let akunDoc = null;
+    let berhentiAkun = null;
+    let berhentiAntrean = null;
+    let daftarAkun = [];
 
-      const found = DATA_PEGAWAI.find(p => p.nip === nipInput);
+    function cariPegawai(nip) {
+      return DATA_PEGAWAI.find(p => p.nip === nip);
+    }
 
-      if (!found) {
-        alert("NIP tidak terdaftar dalam database Pegawai KPwBI Jember!");
-        return;
-      }
+    function tampilLangkahLogin() {
+      const langkah = !akunAuth ? 'google' : !akunDoc ? 'nip' : akunDoc.status === 'nonaktif' ? 'nonaktif' : 'menunggu';
+      document.querySelectorAll('[data-langkah]').forEach(el => el.classList.toggle('hidden', el.dataset.langkah !== langkah));
+      document.querySelector('[data-email]').textContent = akunAuth?.email || '';
+      document.querySelector('[data-nama]').textContent = akunDoc ? `${akunDoc.nama} (${akunDoc.nip})` : '';
+    }
 
-      if (nipInput === "00000") {
-        currentUser = found;
-        localStorage.setItem('sinau_user', JSON.stringify(found));
-        updateUIForLogin();
-        toggleLoginModal(false);
-        return;
-      }
-
-      try {
-        const passDocRef = doc(db, "passwords", nipInput);
-        const passSnap = await getDoc(passDocRef);
-
-        let validPass = "sinaubareng";
-        if (passSnap.exists()) {
-          validPass = passSnap.data().password || "sinaubareng";
-        }
-
-        if (passInput !== validPass) {
-          alert("Password salah! Silakan periksa kembali password Anda.");
-          return;
-        }
-
-        currentUser = found;
-        localStorage.setItem('sinau_user', JSON.stringify(found));
-        updateUIForLogin();
-        toggleLoginModal(false);
-        document.getElementById('form-login').reset();
-        alert(`Selamat datang, ${found.nama}!`);
-
-      } catch (err) {
-        console.error("Error Checking Password:", err);
-        if (passInput === "sinaubareng") {
-          currentUser = found;
-          localStorage.setItem('sinau_user', JSON.stringify(found));
-          updateUIForLogin();
-          toggleLoginModal(false);
-        } else {
-          alert("Gagal memverifikasi password.");
-        }
-      }
-    });
-
-    // Reset / Ganti Password Submit
-    document.getElementById('form-reset-pass').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const nipInput = document.getElementById('reset-nip').value.trim();
-      const newPassInput = document.getElementById('reset-pass-new').value.trim();
-
-      const found = DATA_PEGAWAI.find(p => p.nip === nipInput);
-      if (!found) {
-        alert("NIP tidak terdaftar!");
-        return;
-      }
-
-      if (newPassInput.length < 4) {
-        alert("Password baru minimal 4 karakter!");
-        return;
-      }
-
-      const btn = document.getElementById('btn-save-pass');
-      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1"></i> Menyimpan...`;
+    window.masukGoogle = async function() {
+      const btn = document.getElementById('btn-google');
       btn.disabled = true;
-
       try {
-        await setDoc(doc(db, "passwords", nipInput), {
-          nip: nipInput,
-          password: newPassInput,
-          updatedAt: new Date()
-        });
-
-        alert(`Password untuk ${found.nama} (NIP: ${nipInput}) berhasil diperbarui! Silakan login dengan password baru.`);
-        toggleResetPassModal(false);
-        toggleLoginModal(true);
+        const penyedia = new GoogleAuthProvider();
+        penyedia.setCustomParameters({ prompt: 'select_account' });
+        await signInWithPopup(auth, penyedia);
       } catch (err) {
-        console.error("Error Reset Pass:", err);
-        alert("Gagal memperbarui password.");
+        console.error("Error Login Google:", err);
+        if (err.code === 'auth/popup-blocked') alert("Browser memblokir jendela Google. Izinkan pop-up untuk situs ini, lalu coba lagi.");
+        else if (err.code !== 'auth/popup-closed-by-user' && err.code !== 'auth/cancelled-popup-request') alert("Belum berhasil masuk. Kalau kamu membuka SINAU dari dalam aplikasi lain, buka lewat Chrome atau Safari lalu coba lagi.");
       } finally {
-        btn.innerHTML = `<i class="fa-solid fa-floppy-disk"></i> Simpan Password Baru`;
         btn.disabled = false;
       }
+    };
+
+    window.keluarAkun = () => signOut(auth);
+
+    window.batalDaftar = async function() {
+      try {
+        await deleteDoc(doc(db, "akun", akunAuth.uid));
+      } catch (err) {
+        console.error("Error Batal Daftar:", err);
+        alert("Permintaan belum bisa dibatalkan. Coba lagi.");
+      }
+    };
+
+    document.getElementById('form-nip').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const pegawai = cariPegawai(document.getElementById('daftar-nip').value.trim());
+      if (!pegawai || pegawai.nip === TAMU.nip) {
+        alert("NIP itu tidak ada di data pegawai KPwBI Jember. Periksa lagi, atau hubungi admin.");
+        return;
+      }
+      try {
+        await setDoc(doc(db, "akun", akunAuth.uid), {
+          nip: pegawai.nip, nama: pegawai.nama, email: akunAuth.email, status: 'menunggu', dibuat: serverTimestamp()
+        });
+      } catch (err) {
+        console.error("Error Daftar:", err);
+        alert("Permintaan belum terkirim. Coba lagi.");
+      }
     });
+
+    onAuthStateChanged(auth, (pengguna) => {
+      berhentiAkun?.();
+      berhentiAkun = null;
+      akunAuth = pengguna;
+      akunDoc = null;
+      if (!pengguna) {
+        terapkanAkun();
+        return;
+      }
+      berhentiAkun = onSnapshot(doc(db, "akun", pengguna.uid), (snap) => {
+        akunDoc = snap.exists() ? snap.data() : null;
+        terapkanAkun();
+      }, (err) => {
+        console.error("Error Akun:", err);
+        alert("Data akunmu belum bisa dibaca. Muat ulang halaman ini.");
+      });
+    });
+
+    function terapkanAkun() {
+      const sebelumnya = currentUser.nip;
+      if (akunDoc?.status === 'aktif') {
+        const data = cariPegawai(akunDoc.nip) || { nip: akunDoc.nip, nama: akunDoc.nama, unit: '-', pangkat: 'Pegawai' };
+        currentUser = { ...data, peran: akunDoc.peran || 'pegawai' };
+        toggleLoginModal(false);
+      } else {
+        currentUser = TAMU;
+        tampilLangkahLogin();
+        if (akunAuth) toggleLoginModal(true);
+      }
+      pantauAntrean();
+      updateUIForLogin();
+      renderPapan();
+      if (currentUser.nip !== sebelumnya) {
+        tampilCuplikan();
+        checkUserNotifications();
+      }
+    }
+
+    // KELOLA AKUN (ADMIN)
+    function pantauAntrean() {
+      if (!isSuperAdmin()) {
+        berhentiAntrean?.();
+        berhentiAntrean = null;
+        daftarAkun = [];
+        toggleAkunModal(false);
+        return;
+      }
+      if (berhentiAntrean) return;
+      berhentiAntrean = onSnapshot(collection(db, "akun"), (snap) => {
+        daftarAkun = snap.docs.map(d => ({ uid: d.id, ...d.data() }));
+        renderDaftarAkun();
+      }, (err) => console.error("Error Daftar Akun:", err));
+    }
+
+    function renderDaftarAkun() {
+      const urutan = { menunggu: 0, aktif: 1, nonaktif: 2 };
+      const label = { menunggu: 'Menunggu', aktif: 'Aktif', nonaktif: 'Nonaktif' };
+      const antre = daftarAkun.filter(a => a.status === 'menunggu').length;
+      const lencana = document.getElementById('lencana-antrean');
+      lencana.textContent = antre;
+      lencana.title = `${antre} akun menunggu persetujuan`;
+      lencana.classList.toggle('hidden', !antre);
+
+      const daftar = [...daftarAkun].sort((a, b) => urutan[a.status] - urutan[b.status] || a.nama.localeCompare(b.nama));
+      document.getElementById('daftar-akun').innerHTML = daftar.map(a => {
+        const saya = a.uid === akunAuth.uid;
+        const kembar = a.status === 'menunggu' && daftarAkun.some(b => b.uid !== a.uid && b.nip === a.nip);
+        const nama = cariPegawai(a.nip)?.nama || 'NIP tidak ada di data pegawai';
+        const uid = esc(a.uid);
+        const tombol = saya ? '' : a.status === 'aktif'
+          ? `<button onclick="ubahAkun('${uid}', { peran: '${a.peran === 'admin' ? 'pegawai' : 'admin'}' })" class="tombol tombol-garis">${a.peran === 'admin' ? 'Cabut admin' : 'Jadikan admin'}</button>
+             <button onclick="ubahAkun('${uid}', { status: 'nonaktif' })" class="tombol tombol-garis">Nonaktifkan</button>`
+          : `<button onclick="ubahAkun('${uid}', { status: 'aktif' })" class="tombol tombol-biru">${a.status === 'menunggu' ? 'Setujui' : 'Aktifkan'}</button>
+             <button onclick="hapusAkun('${uid}')" class="tombol tombol-garis">${a.status === 'menunggu' ? 'Tolak' : 'Hapus'}</button>`;
+        return `
+          <div class="py-4 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
+            <div class="min-w-0 text-sm">
+              <p class="font-bold text-bi-blue">${esc(nama)} <span class="font-normal text-slate-600">(${esc(a.nip)})</span></p>
+              <p class="break-all">${esc(a.email)}</p>
+              <p class="text-slate-600">${label[a.status]}${a.peran === 'admin' ? ', admin' : ''}${saya ? ', akunmu' : ''}</p>
+              ${kembar ? '<p class="text-red-700 font-semibold">NIP ini sudah dipakai akun lain. Periksa dulu.</p>' : ''}
+            </div>
+            <div class="flex gap-2 shrink-0">${tombol}</div>
+          </div>`;
+      }).join('') || '<p class="text-slate-600">Belum ada akun.</p>';
+    }
+
+    window.toggleAkunModal = (show) => document.getElementById('akun-modal').classList.toggle('hidden', !show);
+
+    window.ubahAkun = async function(uid, perubahan) {
+      try {
+        await updateDoc(doc(db, "akun", uid), perubahan);
+      } catch (err) {
+        console.error("Error Ubah Akun:", err);
+        alert("Perubahan akun belum tersimpan. Coba lagi.");
+      }
+    };
+
+    window.hapusAkun = async function(uid) {
+      try {
+        await deleteDoc(doc(db, "akun", uid));
+      } catch (err) {
+        console.error("Error Hapus Akun:", err);
+        alert("Akun belum terhapus. Coba lagi.");
+      }
+    };
 
     const readFileAsBase64 = (file) => {
       return new Promise((resolve, reject) => {
@@ -1269,6 +1179,13 @@
         return;
       }
 
+      if (fileInput.size > 20 * 1024 * 1024) {
+        alert("Ukuran file maksimal 20 MB. Perkecil dulu filenya, lalu coba lagi.");
+        btn.innerHTML = `<i class="fa-solid fa-cloud-arrow-up"></i> Terbitkan Konten (+50 Pts)`;
+        btn.disabled = false;
+        return;
+      }
+
       try {
         const base64Data = await readFileAsBase64(fileInput);
 
@@ -1290,7 +1207,12 @@
           if (match) driveLink = match[0];
         }
 
-        const newDocRef = await addDoc(collection(db, "materi"), {
+        if (!tautanAman(driveLink)) throw new Error("Tautan Drive tidak diterima: " + resultText.slice(0, 200));
+
+        // Materi dan poinnya disimpan sekaligus; ID poin mengikuti ID materi supaya hanya dihitung sekali
+        const newDocRef = doc(collection(db, "materi"));
+        const simpan = writeBatch(db);
+        simpan.set(newDocRef, {
           contentType: currentSelectedUploadType,
           pengarang: currentUser.nama,
           nip: currentUser.nip,
@@ -1307,13 +1229,16 @@
           timestamp: new Date()
         });
 
-        await addDoc(collection(db, "users"), {
+        simpan.set(doc(db, "users", `unggah_${newDocRef.id}`), {
           nama: currentUser.nama,
           nip: currentUser.nip,
-          poin: 50
+          poin: 50,
+          jenis: 'unggah',
+          materi: newDocRef.id
         });
+        await simpan.commit();
 
-        alert(`Selamat! ${currentSelectedUploadType === 'video' ? 'Video Pembelajaran' : 'Dokumen Modul'} Anda berhasil diterbitkan dan Anda meraih +50 POIN!\n\nAnda bisa langsung mengklik 'Ajukan Kuis ke Admin' agar kuis AI diracikkan!`);
+        alert('Materimu sudah terbit dan kamu dapat 50 poin.');
         toggleUploadModal(false);
         document.getElementById('form-upload').reset();
 
@@ -1501,7 +1426,8 @@ Kembalikan HANYA format JSON Array murni tanpa penjelasan/pembuka/penutup apapun
           await addDoc(collection(db, "users"), {
             nama: currentUser.nama,
             nip: currentUser.nip,
-            poin: 20
+            poin: 20,
+            jenis: 'racik'
           });
 
           if (materiItem && (!materiItem.questions || materiItem.questions.length === 0)) {
@@ -1509,7 +1435,8 @@ Kembalikan HANYA format JSON Array murni tanpa penjelasan/pembuka/penutup apapun
               await addDoc(collection(db, "users"), {
                 nama: materiItem.pengarang,
                 nip: materiItem.nip,
-                poin: 30
+                poin: 30,
+                jenis: 'terbit'
               });
 
               await addDoc(collection(db, "notifications"), {
@@ -1623,199 +1550,162 @@ Kembalikan HANYA format JSON Array murni tanpa penjelasan/pembuka/penutup apapun
       }
     };
 
-    // RENDER FEED MATERI
+    // CUPLIKAN SOAL DI BERANDA: satu soal asli dari kuis yang belum dikerjakan
+    let cuplikan = null;
+
+    function tampilCuplikan() {
+      const kotak = document.getElementById('cuplikan');
+      const selesai = getCompletedQuizIds();
+      const adaKuis = cachedMateriList.filter(({ item }) => item.questions?.length);
+      const calon = adaKuis.filter(({ id }) => !selesai.has(id));
+      const pilihan = calon.length ? calon : adaKuis;
+      if (!pilihan.length) {
+        kotak.innerHTML = `<h2 class="text-xl font-extrabold text-bi-blue">Belum ada kuis</h2><p class="mt-2 text-slate-600">Unggah materi, lalu minta admin membuatkan kuisnya.</p>`;
+        return;
+      }
+      const { id, item } = pilihan[Math.floor(Math.random() * pilihan.length)];
+      const q = item.questions[Math.floor(Math.random() * item.questions.length)];
+      cuplikan = { id, q };
+      kotak.innerHTML = `
+        <h2 class="text-sm font-semibold text-slate-600">Bisa jawab yang ini?</h2>
+        <p class="mt-2 text-lg font-bold leading-snug text-bi-blue">${esc(q.soal)}</p>
+        <div class="mt-4 space-y-2">${['A', 'B', 'C', 'D'].map(o => `
+          <button class="opsi" data-opsi="${o}" onclick="jawabCuplikan('${o}')"><strong>${o}</strong><span>${esc(q[o.toLowerCase()])}</span></button>`).join('')}
+        </div>
+        <div id="cuplikan-hasil" class="mt-4 text-sm text-slate-600" aria-live="polite">Dari materi <strong>${esc(item.judul)}</strong></div>`;
+    }
+
+    window.jawabCuplikan = function(opsi) {
+      const { id, q } = cuplikan;
+      document.querySelectorAll('#cuplikan .opsi').forEach(b => {
+        b.disabled = true;
+        if (b.dataset.opsi === q.kunci) b.classList.add('benar');
+        else if (b.dataset.opsi === opsi) b.classList.add('salah');
+      });
+      const item = allMateriData[id];
+      document.getElementById('cuplikan-hasil').innerHTML = `
+        <p><strong>${opsi === q.kunci ? 'Benar.' : `Jawabannya ${esc(q.kunci)}.`}</strong> Dari materi ${esc(item?.judul)}.</p>
+        <button onclick="mulaiKuisAI('${id}')" class="tombol tombol-biru mt-3">Kerjakan kuis lengkapnya</button>`;
+    };
+
+    // RENDER DAFTAR MATERI
+    let saringAktif = 'semua';
+    const komentarTerbuka = new Set();
+    const cocokSaring = {
+      semua: () => true,
+      dokumen: (item) => (item.contentType || 'dokumen') === 'dokumen',
+      video: (item) => item.contentType === 'video',
+      kuis: (item) => item.questions?.length > 0
+    };
+
     function renderMateriCards(filterKeyword = "") {
       const container = document.getElementById('materi-container');
+      const completedSet = getCompletedQuizIds();
+      const kw = filterKeyword.trim().toLowerCase();
+      const skor = ({ item }) => (item.likes?.length || 0) + (item.comments?.length || 0);
+
+      document.querySelectorAll('[data-saring]').forEach(btn => {
+        btn.setAttribute('aria-pressed', btn.dataset.saring === saringAktif);
+        btn.querySelector('span').textContent = cachedMateriList.filter(({ item }) => cocokSaring[btn.dataset.saring](item)).length;
+      });
+
+      const filtered = cachedMateriList
+        .filter(({ item }) => cocokSaring[saringAktif](item))
+        .filter(({ item }) => [item.judul, item.kategori, item.pengarang].some(t => (t || '').toLowerCase().includes(kw)))
+        .sort((a, b) => skor(b) - skor(a));
+
+      // Komentar yang sedang diketik tidak boleh hilang saat data berubah
+      const ketikan = new Map([...container.querySelectorAll('input[id^="input-comment-"]')].map(i => [i.id, i.value]));
+      const fokus = document.activeElement?.id;
       container.innerHTML = "";
 
-      const completedSet = getCompletedQuizIds();
-
-      const kw = filterKeyword.toLowerCase();
-      let listToRender = [...cachedMateriList];
-
-      listToRender.sort((a, b) => {
-        const scoreA = (a.item.likes ? a.item.likes.length : 0) + (a.item.comments ? a.item.comments.length : 0);
-        const scoreB = (b.item.likes ? b.item.likes.length : 0) + (b.item.comments ? b.item.comments.length : 0);
-        return scoreB - scoreA;
-      });
-
-      const filtered = listToRender.filter(({ item }) => {
-        if (kw === "[dokumen_only]") return (item.contentType || 'dokumen') === 'dokumen';
-        if (kw === "[video_only]") return item.contentType === 'video';
-        if (kw === "[kuis_only]") return item.questions && item.questions.length > 0;
-        if (!kw) return true;
-        return (item.judul || '').toLowerCase().includes(kw) ||
-               (item.kategori || '').toLowerCase().includes(kw) ||
-               (item.pengarang || '').toLowerCase().includes(kw);
-      });
-
       if (filtered.length === 0) {
-        container.innerHTML = `
-          <div class="text-center py-6 text-gray-400">
-            <i class="fa-solid fa-search text-2xl mb-1.5 text-slate-300"></i>
-            <p class="text-xs sm:text-sm">Tidak ada konten yang ditemukan.</p>
-          </div>`;
+        container.innerHTML = `<p class="sm:col-span-2 py-8 text-slate-600">${cachedMateriList.length ? 'Tidak ada materi yang cocok. Coba kata lain atau pilih "Semua".' : 'Belum ada materi. Jadilah yang pertama berbagi.'}</p>`;
         return;
       }
 
       filtered.forEach(({ id, item }) => {
         const isVideo = item.contentType === 'video';
-        const card = document.createElement('div');
-        
-        card.className = isVideo 
-          ? "p-3.5 sm:p-5 border-2 border-orange-200 bg-orange-50/40 rounded-xl hover:shadow-md transition space-y-3 relative"
-          : "p-3.5 sm:p-5 border border-slate-200 bg-white rounded-xl hover:shadow-md transition space-y-3 relative";
-
-        let mediaDisplayHTML = '';
-        if (isVideo && item.link) {
-        // Konversi link Google Drive menjadi link preview/embed
-        let embedUrl = item.link;
-        if (embedUrl.includes('drive.google.com')) {
-        embedUrl = embedUrl.replace(/\/view.*$/, '/preview').replace(/\/edit.*$/, '/preview');
-        }
-
-        mediaDisplayHTML = `
-        <div class="w-full rounded-xl overflow-hidden bg-black shadow-inner my-2 relative pt-[56.25%]">
-        <iframe src="${embedUrl}" class="absolute top-0 left-0 w-full h-full border-0" allow="autoplay" allowfullscreen></iframe>
-        </div>
-         `;
-        }
-        let linkBtnHTML = item.link ? `
-          <a href="${item.link}" target="_blank" class="w-full sm:w-auto text-center inline-flex items-center justify-center gap-1.5 text-xs ${isVideo ? 'text-orange-800 bg-orange-100 hover:bg-orange-200 border-orange-300' : 'text-bi-blue bg-blue-50 hover:bg-blue-100 border-blue-200'} border px-3 py-1.5 rounded-lg font-semibold transition">
-            <i class="${isVideo ? 'fa-solid fa-download text-orange-600' : 'fa-brands fa-google-drive text-green-600'}"></i> ${isVideo ? 'Download Video' : 'Buka Lampiran Berkas'}
-          </a>` : '';
-        
-        let quizBtnHTML = '';
-        if (item.questions && item.questions.length > 0) {
-          const isDone = completedSet.has(id);
-          quizBtnHTML = `
-            <button onclick="mulaiKuisAI('${id}')" class="w-full sm:w-auto text-xs ${isDone ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-yellow-500 hover:bg-yellow-600 text-bi-blue'} font-bold px-3.5 py-1.5 rounded-lg transition flex items-center justify-center gap-1.5 shadow-sm">
-              <i class="fa-solid ${isDone ? 'fa-square-check' : 'fa-brain'}"></i> ${isDone ? 'Lihat Hasil & Kunci Jawaban' : `Kerjakan Kuis (${item.questions.length} Soal)`}
-            </button>
-          `;
-        } else {
-          const isAuthor = currentUser && (currentUser.nip === item.nip || currentUser.nama === item.pengarang);
-          if (isAuthor && !isGuestUser()) {
-            quizBtnHTML = `
-              <button onclick="toggleWaAdminModal(true, '${id}')" class="w-full sm:w-auto text-xs bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-800 font-bold px-3.5 py-1.5 rounded-lg transition flex items-center justify-center gap-1.5 shadow-sm">
-                <i class="fa-brands fa-whatsapp text-emerald-600 text-sm"></i> Ajukan Kuis ke Admin (+30 Pts)
-              </button>
-            `;
-          } else {
-            quizBtnHTML = `
-              <span class="text-[11px] text-amber-700 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200 font-medium flex items-center gap-1">
-                <i class="fa-solid fa-clock text-amber-500"></i> Kuis Sedang Diracik Admin
-              </span>
-            `;
-          }
-        }
-
-        let actionButtonsHTML = '';
-        const canManage = isSuperAdmin() || (currentUser && !isGuestUser() && (currentUser.nip === item.nip || currentUser.nama === item.pengarang));
-
-        if (canManage) {
-          actionButtonsHTML = `
-            <div class="flex items-center gap-1.5 ml-2">
-              ${isSuperAdmin() ? `<button onclick="bukaEditKuisMateri('${id}')" title="Racik / Edit Soal Kuis" class="p-1 sm:p-1.5 text-xs text-yellow-600 hover:bg-yellow-50 rounded-md transition border border-yellow-300"><i class="fa-solid fa-wand-magic-sparkles"></i></button>` : ''}
-              <button onclick="bukaEditMateri('${id}')" title="Edit Info Konten" class="p-1 sm:p-1.5 text-xs text-blue-600 hover:bg-blue-50 rounded-md transition border border-blue-200">
-                <i class="fa-solid fa-pen-to-square"></i>
-              </button>
-              <button onclick="hapusMateri('${id}')" title="Hapus Konten" class="p-1 sm:p-1.5 text-xs text-red-600 hover:bg-red-50 rounded-md transition border border-red-200">
-                <i class="fa-solid fa-trash-can"></i>
-              </button>
-            </div>
-          `;
-        }
-
+        const link = tautanAman(item.link);
+        const milikku = !isGuestUser() && currentUser.nip === item.nip;
+        const jumlahSoal = item.questions?.length || 0;
         const likesArr = item.likes || [];
         const commentsArr = item.comments || [];
-        const isLikedByMe = currentUser && likesArr.includes(currentUser.nip);
+        const isLikedByMe = !isGuestUser() && likesArr.includes(currentUser.nip);
 
-        const thumbIcon = getFileThumbnailIcon(item.fileName, item.contentType);
-        const displayFileName = item.fileName || (isVideo ? 'Video Pembelajaran' : 'Dokumen Modul');
+        let kuisHTML = '';
+        if (jumlahSoal) {
+          kuisHTML = completedSet.has(id)
+            ? `<button onclick="mulaiKuisAI('${id}')" class="tombol tombol-garis flex-1">Lihat hasil kuis</button>`
+            : `<button onclick="mulaiKuisAI('${id}')" class="tombol tombol-biru flex-1">Kuis, ${jumlahSoal} soal</button>`;
+        } else if (milikku) {
+          kuisHTML = `<button onclick="toggleWaAdminModal(true, '${id}')" class="tombol tombol-garis flex-1">Minta kuis</button>`;
+        }
 
-        let commentsListHTML = commentsArr.map(c => `
-          <div class="p-2 bg-slate-50 border rounded-lg text-xs space-y-0.5">
-            <div class="flex justify-between items-center">
-              <span class="font-bold text-bi-blue text-[11px]">${c.nama}</span>
-              <span class="text-[9px] text-gray-400">${new Date(c.timestamp).toLocaleDateString('id-ID')}</span>
-            </div>
-            <p class="text-gray-700 text-[11px]">${c.teks}</p>
-          </div>
-        `).join('');
-
+        const card = document.createElement('article');
+        card.className = 'kartu overflow-hidden';
         card.innerHTML = `
-          <div class="flex justify-between items-start">
-            <div class="flex items-center gap-1.5">
-              <span class="text-[10px] sm:text-xs font-bold px-2 py-0.5 ${isVideo ? 'bg-orange-500 text-white' : 'bg-blue-100 text-bi-blue'} rounded-full">
-                <i class="${isVideo ? 'fa-solid fa-video' : 'fa-solid fa-file-pdf'} mr-1"></i>${isVideo ? 'VIDEO' : 'DOKUMEN'}
-              </span>
-              <span class="text-[10px] sm:text-xs font-semibold px-2 py-0.5 bg-slate-100 text-slate-700 rounded-full">${item.kategori}</span>
+          ${isVideo && link ? `
+          <button data-putar class="relative aspect-[5/2] w-full bg-bi-blue-dark text-white flex items-center justify-center group" aria-label="Putar video ${esc(item.judul)}">
+            <span class="w-14 h-14 rounded-full bg-yellow-400 text-bi-blue flex items-center justify-center text-xl group-hover:bg-yellow-300"><i class="fa-solid fa-play ml-0.5" aria-hidden="true"></i></span>
+          </button>` : ''}
+          <div class="p-5 flex flex-col gap-3 flex-1">
+            <div class="flex items-center justify-between gap-2 text-sm text-slate-600">
+              <span class="flex items-center gap-2 min-w-0"><span class="shrink-0 text-lg">${getFileThumbnailIcon(item.fileName, item.contentType)}</span><span class="truncate">${esc(item.kategori)}</span></span>
+              ${isSuperAdmin() || milikku ? `
+              <span class="flex shrink-0 -my-2 -mr-2">
+                ${isSuperAdmin() ? `<button onclick="bukaEditKuisMateri('${id}')" title="Buat atau edit kuis" aria-label="Buat atau edit kuis" class="p-2.5 hover:text-bi-blue"><i class="fa-solid fa-list-check" aria-hidden="true"></i></button>` : ''}
+                <button onclick="bukaEditMateri('${id}')" title="Edit keterangan" aria-label="Edit keterangan" class="p-2.5 hover:text-bi-blue"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>
+                <button onclick="hapusMateri('${id}')" title="Hapus" aria-label="Hapus" class="p-2.5 hover:text-red-700"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>
+              </span>` : ''}
             </div>
-            <div class="flex items-center">
-              <span class="text-[10px] sm:text-xs text-gray-400 truncate max-w-[140px] sm:max-w-none"><i class="fa-regular fa-user mr-1"></i>${item.pengarang}</span>
-              ${actionButtonsHTML}
+            <div>
+              <h3 class="text-lg font-bold leading-snug text-bi-blue break-words">${esc(item.judul)}</h3>
+              <p class="mt-1 text-sm text-slate-600">${esc(namaRapi(cariPegawai(item.nip)?.nama || item.pengarang))}</p>
             </div>
-          </div>
-          
-          <div class="flex items-center gap-3 py-0.5">
-            <div class="w-10 h-10 sm:w-12 sm:h-12 ${isVideo ? 'bg-orange-100 border-orange-300' : 'bg-slate-100 border-slate-200'} rounded-xl border flex items-center justify-center shrink-0 shadow-sm">
-              ${thumbIcon}
+            ${item.isi ? `<p class="dua-baris text-sm leading-relaxed">${esc(item.isi)}</p>` : ''}
+            ${kuisHTML || link ? `
+            <div class="flex flex-wrap gap-2 mt-auto">
+              ${kuisHTML}
+              ${link ? `<a href="${esc(link)}" target="_blank" rel="noopener" class="tombol tombol-garis flex-1">${isVideo ? 'Buka video' : 'Buka berkas'}</a>` : ''}
+            </div>` : ''}
+            <div class="flex gap-5 text-sm font-semibold text-slate-600 -my-1">
+              <button onclick="toggleLikeMateri('${id}')" aria-pressed="${isLikedByMe}" class="py-2 flex items-center gap-1.5 ${isLikedByMe ? 'text-red-700' : 'hover:text-red-700'}"><i class="fa-${isLikedByMe ? 'solid' : 'regular'} fa-heart" aria-hidden="true"></i> ${likesArr.length} suka</button>
+              <button onclick="toggleCommentsSection('${id}')" class="py-2 flex items-center gap-1.5 hover:text-bi-blue"><i class="fa-regular fa-comment" aria-hidden="true"></i> ${commentsArr.length} komentar</button>
             </div>
-            <div class="min-w-0 flex-1">
-              <h3 class="font-bold ${isVideo ? 'text-orange-950' : 'text-bi-blue'} text-sm sm:text-base truncate">${item.judul}</h3>
-              <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5 flex items-center gap-1 truncate"><i class="fa-solid fa-paperclip text-[10px]"></i> ${displayFileName}</p>
+            <div id="comments-section-${id}" class="${komentarTerbuka.has(id) ? '' : 'hidden'} relative border-t border-slate-200 pt-3 text-sm space-y-3">
+              <div class="space-y-3 max-h-56 overflow-y-auto">
+                ${commentsArr.map(c => `
+                <div>
+                  <p class="font-semibold text-bi-blue">${esc(namaRapi(c.nama))} <span class="font-normal text-slate-500">${esc(new Date(c.timestamp).toLocaleDateString('id-ID'))}</span></p>
+                  <p class="break-words">${esc(c.teks)}</p>
+                </div>`).join('') || '<p class="text-slate-600">Belum ada komentar.</p>'}
+              </div>
+              <div id="mention-dropdown-${id}" class="hidden absolute bottom-14 inset-x-0 bg-white border border-slate-300 rounded-lg shadow-xl z-30 max-h-44 overflow-y-auto"></div>
+              <div class="flex gap-2">
+                <input type="text" id="input-comment-${id}" maxlength="1000" oninput="handleCommentInput(this, '${id}')" aria-label="Tulis komentar" placeholder="Komentar, @ untuk menyebut" class="flex-1 min-w-0 px-3 py-2 text-base sm:text-sm border border-slate-300 rounded-lg">
+                <button onclick="kirimKomentar('${id}')" class="tombol tombol-biru">Kirim</button>
+              </div>
             </div>
-          </div>
+          </div>`;
 
-          ${mediaDisplayHTML}
-
-          <!-- ACTION BAR INTERAKTIF -->
-          <div class="flex items-center justify-between border-t pt-2 text-xs text-gray-500">
-            <div class="flex items-center gap-4">
-              <button onclick="toggleLikeMateri('${id}')" class="flex items-center gap-1.5 font-semibold transition ${isLikedByMe ? 'text-red-500 font-bold' : 'hover:text-red-500'}">
-                <i class="fa-solid fa-heart ${isLikedByMe ? 'text-red-500 animate-pulse' : ''}"></i>
-                <span>${likesArr.length} Suka</span>
-              </button>
-
-              <button onclick="toggleCommentsSection('${id}')" class="flex items-center gap-1.5 font-semibold hover:text-bi-blue transition">
-                <i class="fa-regular fa-comment text-bi-blue"></i>
-                <span>${commentsArr.length} Komentar</span>
-              </button>
-            </div>
-
-            <span class="text-[10px] text-slate-400"><i class="fa-solid fa-fire text-orange-400"></i> ${likesArr.length + commentsArr.length} Score</span>
-          </div>
-
-          <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 pt-1">
-            ${linkBtnHTML}
-            ${quizBtnHTML}
-          </div>
-
-          <!-- SEKSI KOMENTAR -->
-          <div id="comments-section-${id}" class="hidden pt-3 border-t space-y-2 bg-slate-50/50 p-3 rounded-xl border border-slate-100 relative">
-            <h4 class="text-xs font-bold text-bi-blue flex items-center gap-1.5">
-              <i class="fa-solid fa-comments text-blue-600"></i> Diskusi & Feedback Pegawai
-            </h4>
-
-            <div class="space-y-1.5 max-h-40 overflow-y-auto">
-              ${commentsListHTML || '<p class="text-[10px] text-gray-400 italic">Belum ada komentar. Jadilah yang pertama memberikan umpan balik!</p>'}
-            </div>
-
-            <!-- POPUP DROPDOWN MENTION PEGAWAI -->
-            <div id="mention-dropdown-${id}" class="hidden absolute bottom-12 left-3 right-16 bg-white border border-slate-300 rounded-xl shadow-xl z-50 max-h-36 overflow-y-auto"></div>
-
-            <div class="flex items-center gap-2 pt-1">
-              <input type="text" id="input-comment-${id}" oninput="handleCommentInput(this, '${id}')" placeholder="Ketik @ untuk pilih & mention nama pegawai..." 
-                class="flex-1 px-3 py-1.5 text-xs border border-gray-300 rounded-lg focus:ring-1 focus:ring-blue-800 focus:outline-none">
-              <button onclick="kirimKomentar('${id}')" class="bg-bi-blue hover:bg-bi-blue-dark text-white px-3 py-1.5 rounded-lg text-xs font-bold transition shadow">
-                Kirim
-              </button>
-            </div>
-          </div>
-        `;
+        card.querySelector('[data-putar]')?.addEventListener('click', (e) => {
+          const bingkai = document.createElement('iframe');
+          bingkai.src = link.includes('drive.google.com') ? link.replace(/\/(view|edit).*$/, '/preview') : link;
+          bingkai.className = 'w-full aspect-video border-0 bg-black';
+          bingkai.allow = 'autoplay';
+          bingkai.allowFullscreen = true;
+          bingkai.title = item.judul;
+          e.currentTarget.replaceWith(bingkai);
+        });
         container.appendChild(card);
       });
+
+      ketikan.forEach((nilai, idInput) => {
+        const el = document.getElementById(idInput);
+        if (el) el.value = nilai;
+      });
+      if (fokus?.startsWith('input-comment-')) document.getElementById(fokus)?.focus();
     }
 
     // Realtime Listener Firestore Materi & Video
@@ -1823,18 +1713,7 @@ Kembalikan HANYA format JSON Array murni tanpa penjelasan/pembuka/penutup apapun
       cachedMateriList = [];
       allMateriData = {};
 
-      document.getElementById('stat-materi-count').innerText = snapshot.size;
       document.getElementById('modal-stat-materi').innerText = snapshot.size;
-
-      if (snapshot.empty) {
-        document.getElementById('materi-container').innerHTML = `
-          <div class="text-center py-6 text-gray-400">
-            <i class="fa-solid fa-folder-open text-3xl mb-1.5 text-slate-300"></i>
-            <p class="text-xs sm:text-sm">Belum ada dokumen/video pembelajaran.</p>
-            <p class="text-[10px] sm:text-xs text-slate-400 mt-0.5">Jadilah pegawai pertama yang berbagi ilmu!</p>
-          </div>`;
-        return;
-      }
 
       let highestDocScore = -1;
       let topDocTitle = "-";
@@ -1873,69 +1752,56 @@ Kembalikan HANYA format JSON Array murni tanpa penjelasan/pembuka/penutup apapun
       document.getElementById('analytics-top-video').innerText = topVidTitle;
       document.getElementById('analytics-attention-module').innerText = noQuizTitles.length > 0 ? noQuizTitles.slice(0, 2).join(", ") : "Semua modul/video sudah ada kuisnya!";
 
-      renderMateriCards(document.getElementById('input-search')?.value || "");
+      renderMateriCards(document.getElementById('input-search').value);
+      if (!cuplikan) tampilCuplikan();
     });
 
-    // Realtime Leaderboard & Traffic Stats
+    // Papan skor & poin: dikelompokkan per NIP, nama diambil dari DATA_PEGAWAI
+    let catatanPoin = [];
+    let papanPenuh = false;
+
     onSnapshot(collection(db, "users"), (snapshot) => {
-      const container = document.getElementById('leaderboard-container');
-      container.innerHTML = "";
-
-      const scores = {};
-      let userCurrentPoin = 0;
-      let totalQuizzesDone = 0;
-
-      snapshot.forEach((docSnap) => {
-        const data = docSnap.data();
-        if (data.poin < 50) totalQuizzesDone++;
-
-        if (scores[data.nama]) {
-          scores[data.nama] += data.poin;
-        } else {
-          scores[data.nama] = data.poin;
-        }
-
-        if (currentUser && (data.nip === currentUser.nip || data.nama === currentUser.nama)) {
-          userCurrentPoin += data.poin;
-        }
-      });
-
-      if (currentUser) {
-        document.getElementById('user-points').innerText = userCurrentPoin;
-      }
-
-      document.getElementById('modal-stat-quizzes').innerText = totalQuizzesDone;
-      document.getElementById('modal-stat-users').innerText = Object.keys(scores).length;
-
-      const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
-
-      if (sorted.length === 0) {
-        container.innerHTML = `<p class="text-xs text-gray-400 italic">Belum ada aktivitas.</p>`;
-        return;
-      }
-
-      sorted.forEach(([nama, totalPoin], index) => {
-        const row = document.createElement('div');
-        row.className = "flex justify-between items-center text-xs p-2 sm:p-2.5 rounded-xl bg-slate-50 border border-slate-100 shadow-sm";
-        row.innerHTML = `
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="w-4 h-4 sm:w-5 sm:h-5 flex items-center justify-center font-bold text-[9px] sm:text-[10px] rounded-full shrink-0 ${index === 0 ? 'bg-yellow-500 text-white shadow' : 'bg-slate-200 text-slate-700'}">${index + 1}</span>
-            <span class="font-semibold text-gray-700 truncate max-w-[110px] sm:max-w-[130px]">${nama}</span>
-          </div>
-          <span class="font-bold text-bi-blue shrink-0">${totalPoin} Pts</span>
-        `;
-        container.appendChild(row);
-      });
+      catatanPoin = snapshot.docs.map(d => d.data());
+      renderPapan();
     });
+
+    window.togglePapan = function() {
+      papanPenuh = !papanPenuh;
+      renderPapan();
+    };
+
+    function renderPapan() {
+      const skor = new Map();
+      catatanPoin.forEach(({ nip, nama, poin }) => {
+        if (nip === TAMU.nip) return;
+        const kunci = nip || nama;
+        const baris = skor.get(kunci) || { nip, nama: cariPegawai(nip)?.nama || nama, poin: 0 };
+        baris.poin += poin || 0;
+        skor.set(kunci, baris);
+      });
+      const urut = [...skor.values()].sort((a, b) => b.poin - a.poin);
+
+      document.getElementById('user-points').innerText = skor.get(currentUser.nip)?.poin || 0;
+      document.getElementById('modal-stat-quizzes').innerText = catatanPoin.filter(c => c.jenis ? c.jenis === 'kuis' : c.poin < 50).length;
+      document.getElementById('modal-stat-users').innerText = urut.length;
+
+      const btn = document.getElementById('btn-papan');
+      btn.classList.toggle('hidden', urut.length <= 8);
+      btn.textContent = papanPenuh ? 'Ringkas' : `Lihat semua (${urut.length})`;
+
+      document.getElementById('leaderboard-container').innerHTML = urut
+        .map((b, i) => ({ ...b, posisi: i + 1, saya: !isGuestUser() && b.nip === currentUser.nip }))
+        .filter(b => papanPenuh || b.posisi <= 8 || b.saya)
+        .map(b => `
+          <li class="flex items-baseline gap-3 py-2.5 border-b border-slate-200 ${b.saya ? 'bg-yellow-100 -mx-2 px-2 rounded' : ''}">
+            <span class="w-6 shrink-0 tabular-nums font-extrabold ${b.posisi <= 3 ? 'text-xl text-bi-blue' : 'text-sm text-slate-500'}">${b.posisi}</span>
+            <span class="flex-1 min-w-0 text-sm ${b.posisi <= 3 || b.saya ? 'font-bold' : ''}">${esc(namaRapi(b.nama))}</span>
+            <span class="tabular-nums text-sm font-bold text-bi-blue">${b.poin}</span>
+          </li>`).join('') || '<li class="text-slate-600">Belum ada poin tercatat.</li>';
+    }
 
     // MULAI KUIS AI ATAU BUKA LAYAR EVALUASI
     window.mulaiKuisAI = function(materiId) {
-      if (!currentUser) {
-        alert("Silakan Login terlebih dahulu!");
-        toggleLoginModal(true);
-        return;
-      }
-
       currentActiveMateriId = materiId;
       const materi = allMateriData[materiId];
       if (!materi || !materi.questions) return;
@@ -1953,7 +1819,7 @@ Kembalikan HANYA format JSON Array murni tanpa penjelasan/pembuka/penutup apapun
       currentQuestionIndex = 0;
       userAnswers = {};
 
-      document.getElementById('quiz-title-display').innerHTML = `<i class="fa-solid fa-brain text-yellow-600"></i> Kuis: ${materi.judul}`;
+      document.getElementById('quiz-title-display').innerHTML = `<i class="fa-solid fa-brain text-yellow-600"></i> ${esc(materi.judul)}`;
       renderCurrentQuestion();
       toggleQuizModal(true);
     };
@@ -1970,7 +1836,7 @@ Kembalikan HANYA format JSON Array murni tanpa penjelasan/pembuka/penutup apapun
         const isSelected = userAnswers[currentQuestionIndex] === optKey;
         return `
           <button onclick="selectQuizOption('${optKey}')" class="w-full text-left p-2.5 sm:p-3 rounded-xl border text-xs transition flex items-center justify-between ${isSelected ? 'bg-blue-100 border-bi-blue text-bi-blue font-bold shadow-sm' : 'bg-slate-50 border-slate-200 hover:bg-slate-100 text-gray-700'}">
-            <span><strong>${optKey}.</strong> ${optVal}</span>
+            <span><strong>${optKey}.</strong> ${esc(optVal)}</span>
             ${isSelected ? '<i class="fa-solid fa-circle-check text-bi-blue"></i>' : ''}
           </button>
         `;
@@ -1990,7 +1856,7 @@ Kembalikan HANYA format JSON Array murni tanpa penjelasan/pembuka/penutup apapun
 
       body.innerHTML = `
         <div class="space-y-2.5">
-          <p class="text-xs sm:text-sm font-bold text-gray-800 leading-relaxed">${currentQuestionIndex + 1}. ${q.soal}</p>
+          <p class="text-xs sm:text-sm font-bold text-gray-800 leading-relaxed">${currentQuestionIndex + 1}. ${esc(q.soal)}</p>
           <div class="space-y-1.5 sm:space-y-2">${optionsHTML}</div>
         </div>
         ${navButtons}
@@ -2033,11 +1899,25 @@ Kembalikan HANYA format JSON Array murni tanpa penjelasan/pembuka/penutup apapun
         localStorage.setItem(`sinau_answers_${currentUser.nip}_${currentActiveMateriId}`, JSON.stringify(userAnswers));
       }
 
-      await addDoc(collection(db, "users"), {
-        nama: currentUser.nama,
-        nip: currentUser.nip,
-        poin: totalPoinEarned
-      });
+      if (!isGuestUser()) {
+        try {
+          const catatan = doc(db, "users", `kuis_${currentActiveMateriId}_${currentUser.nip}`);
+          if ((await getDoc(catatan)).exists()) {
+            alert("Poin kuis ini sudah pernah dicatat, jadi tidak ditambah lagi.");
+          } else {
+            await setDoc(catatan, {
+              nama: currentUser.nama,
+              nip: currentUser.nip,
+              poin: totalPoinEarned,
+              jenis: 'kuis',
+              materi: currentActiveMateriId
+            });
+          }
+        } catch (err) {
+          console.error("Error Simpan Poin:", err);
+          alert("Hasil kuis tampil, tapi poinnya belum tercatat. Hubungi admin.");
+        }
+      }
 
       renderEvaluationResultScreen(correctCount, totalPoinEarned);
       renderMateriCards(document.getElementById('input-search')?.value || "");
@@ -2067,7 +1947,7 @@ Kembalikan HANYA format JSON Array murni tanpa penjelasan/pembuka/penutup apapun
         return `
           <div class="p-3 bg-slate-50 border rounded-xl space-y-1.5 text-xs">
             <div class="flex justify-between items-start gap-2">
-              <span class="font-bold text-gray-800">${idx + 1}. ${q.soal}</span>
+              <span class="font-bold text-gray-800">${idx + 1}. ${esc(q.soal)}</span>
               <span class="px-2 py-0.5 font-bold rounded-full text-[10px] shrink-0 ${isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
                 ${isCorrect ? '<i class="fa-solid fa-circle-check mr-1"></i>BENAR' : '<i class="fa-solid fa-circle-xmark mr-1"></i>SALAH'}
               </span>
@@ -2075,10 +1955,10 @@ Kembalikan HANYA format JSON Array murni tanpa penjelasan/pembuka/penutup apapun
 
             <div class="grid grid-cols-2 gap-2 text-[11px] pt-1 border-t border-slate-200/60">
               <div class="${isCorrect ? 'text-emerald-700 font-semibold' : 'text-rose-700 font-semibold'}">
-                Jawaban Anda: <strong>${userAns}. ${q[userAns.toLowerCase()] || '-'}</strong>
+                Jawaban Anda: <strong>${userAns}. ${esc(q[userAns.toLowerCase()] || '-')}</strong>
               </div>
               <div class="text-emerald-800 font-bold">
-                Kunci Jawaban: <strong>${q.kunci}. ${q[q.kunci.toLowerCase()]}</strong>
+                Kunci Jawaban: <strong>${esc(q.kunci)}. ${esc(q[q.kunci.toLowerCase()])}</strong>
               </div>
             </div>
           </div>
@@ -2087,9 +1967,9 @@ Kembalikan HANYA format JSON Array murni tanpa penjelasan/pembuka/penutup apapun
 
       body.innerHTML = `
         <div class="p-4 bg-emerald-50 border border-emerald-200 rounded-2xl text-center space-y-1">
-          <h4 class="text-sm font-bold text-emerald-900">Selamat! Kuis Telah Selesai Mengerjakan</h4>
+          <h4 class="text-sm font-bold text-emerald-900">Kuis selesai</h4>
           <p class="text-xs text-emerald-800">Jawaban Benar: <strong>${correctCount} / ${currentQuestions.length} Soal</strong></p>
-          <p class="text-xs font-black text-bi-blue pt-0.5"><i class="fa-solid fa-coins text-yellow-500 mr-1"></i> Perolehan: +${scorePoin} Poin</p>
+          <p class="text-xs font-black text-bi-blue pt-0.5"><i class="fa-solid fa-coins text-yellow-500 mr-1"></i> ${isGuestUser() ? 'Masuk dulu supaya poin kuis berikutnya tercatat' : `Nilai: ${scorePoin} poin`}</p>
         </div>
 
         <div class="space-y-2">
@@ -2108,6 +1988,12 @@ Kembalikan HANYA format JSON Array murni tanpa penjelasan/pembuka/penutup apapun
         </div>
       `;
     }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') document.querySelectorAll('[id$="-modal"]').forEach(m => m.classList.add('hidden'));
+    });
+
+    updateUIForLogin();
   </script>
 </body>
 </html>
