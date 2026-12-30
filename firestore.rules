@@ -3,33 +3,57 @@ rules_version = '2';
 // Aturan akses SINAU. Koleksi yang tidak disebut di sini (termasuk `passwords` lama) tertutup total.
 service cloud.firestore {
   match /databases/{database}/documents {
-    function jalurAkun() { return /databases/$(database)/documents/akun/$(request.auth.uid); }
+    // Email akun berbentuk "<nip>-<kode>@sinau.invalid" (lihat bagian MASUK di index.html)
+    function nipSaya() { return request.auth.token.email.split('-')[0]; }
+    function jalurAkun() { return /databases/$(database)/documents/akun/$(nipSaya()); }
     function akun() { return get(jalurAkun()).data; }
-    function masuk() { return request.auth != null && request.auth.token.email_verified == true; }
-    function pegawai() { return masuk() && exists(jalurAkun()) && akun().status == 'aktif'; }
-    function admin() { return pegawai() && akun().get('peran', 'pegawai') == 'admin'; }
-    function pemilik(nip) { return pegawai() && akun().nip == nip; }
+    function pegawai() {
+      return request.auth != null
+        && request.auth.token.email.matches('^[0-9]{5}-[a-z0-9]+@sinau[.]invalid$')
+        && exists(jalurAkun()) && akun().uid == request.auth.uid;
+    }
+    function admin() { return pegawai() && akun().peran == 'admin'; }
+    function pemilik(nip) { return pegawai() && nipSaya() == nip; }
     function berubah() { return request.resource.data.diff(resource.data).affectedKeys(); }
     function teks(nilai, maks) { return nilai is string && nilai.size() <= maks; }
 
-    // Satu dokumen per akun Google. Admin pertama ditetapkan lewat Firebase Console.
-    match /akun/{uid} {
-      allow read: if admin() || (masuk() && request.auth.uid == uid);
-      allow create: if masuk() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['nip', 'nama', 'email', 'status', 'dibuat'])
-        && request.resource.data.nip is string
-        && request.resource.data.nip.matches('^[0-9]{5}$')
-        && request.resource.data.nip != '00000'
-        && teks(request.resource.data.nama, 80)
-        && request.resource.data.email == request.auth.token.email
-        && request.resource.data.status == 'menunggu'
-        && request.resource.data.dibuat == request.time;
-      allow update: if admin() && request.auth.uid != uid
-        && berubah().hasOnly(['status', 'peran'])
-        && request.resource.data.status in ['aktif', 'nonaktif', 'menunggu']
-        && request.resource.data.get('peran', 'pegawai') in ['pegawai', 'admin'];
-      allow delete: if (admin() && request.auth.uid != uid)
-        || (masuk() && request.auth.uid == uid && resource.data.status == 'menunggu');
+    // NIP yang boleh punya akun. Pegawai baru: tambahkan di sini dan di DATA_PEGAWAI (index.html).
+    function terdaftar(nip) {
+      return nip in [
+        '17241', '17471', '17388', '15133', '16405', '15352', '16728', '13077', '13834', '13920',
+        '13953', '14072', '14079', '14156', '14176', '14501', '14504', '14527', '14587', '14802',
+        '15026', '15027', '15046', '15068', '15372', '15411', '15693', '15805', '16175', '16184',
+        '16203', '16206', '16244', '16269', '16372', '16380', '16549', '16780', '16781', '16873',
+        '17379', '17505', '17537', '17795', '17972', '18035', '18332', '17448'
+      ];
+    }
+
+    // Satu dokumen per NIP: uid pemilik (null = belum masuk / baru direset), kode akun, dan peran.
+    // Admin pertama ditetapkan lewat Firebase Console.
+    match /akun/{nip} {
+      function isi() { return request.resource.data; }
+      function bentukBenar() {
+        return isi().keys().hasOnly(['uid', 'kode', 'peran']) && isi().keys().hasAll(['uid', 'kode', 'peran']);
+      }
+      function klaim(kode) {
+        return request.auth != null && isi().uid == request.auth.uid
+          && request.auth.token.email == nip + '-' + kode + '@sinau.invalid';
+      }
+      // Reset selalu menurunkan peran, supaya password awal tidak pernah membuka akun admin
+      function reset() {
+        return admin() && nip != nipSaya() && bentukBenar()
+          && isi().uid == null && isi().peran == 'pegawai' && isi().kode.matches('^[a-f0-9]{12}$');
+      }
+
+      // Dibutuhkan sebelum masuk untuk mengetahui kode akun
+      allow get: if true;
+      allow list: if admin();
+      allow create: if terdaftar(nip)
+        && (reset() || (bentukBenar() && klaim('0') && isi().kode == '0' && isi().peran == 'pegawai'));
+      allow update: if (resource.data.uid == null && berubah().hasOnly(['uid']) && klaim(resource.data.kode))
+        || (reset() && isi().kode != resource.data.kode)
+        || (admin() && nip != nipSaya() && resource.data.uid != null
+          && berubah().hasOnly(['peran']) && isi().peran in ['pegawai', 'admin']);
     }
 
     match /materi/{id} {
@@ -57,14 +81,14 @@ service cloud.firestore {
           && teks(request.resource.data.isi, 5000))
         // Suka: hanya NIP sendiri yang boleh ditambah atau dicabut
         || (pegawai() && berubah().hasOnly(['likes'])
-          && sukaBaru().difference(sukaLama()).hasOnly([akun().nip])
-          && sukaLama().difference(sukaBaru()).hasOnly([akun().nip]))
+          && sukaBaru().difference(sukaLama()).hasOnly([nipSaya()])
+          && sukaLama().difference(sukaBaru()).hasOnly([nipSaya()]))
         // Komentar: tambah satu, atas nama sendiri, tanpa mengubah yang lama
         || (pegawai() && berubah().hasOnly(['comments'])
           && request.resource.data.comments.size() == resource.data.get('comments', []).size() + 1
           && request.resource.data.comments.hasAll(resource.data.get('comments', []))
           && komentarBaru().size() == 1
-          && komentarBaru()[0].nip == akun().nip
+          && komentarBaru()[0].nip == nipSaya()
           && teks(komentarBaru()[0].teks, 1000));
       allow delete: if admin() || pemilik(resource.data.nip);
     }

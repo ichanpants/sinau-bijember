@@ -37,6 +37,17 @@
     .tombol-garis { border: 1px solid var(--garis); background: #fff; color: var(--biru); }
     .tombol-garis:hover { border-color: var(--biru); }
     .tombol:disabled { opacity: .55; cursor: not-allowed; }
+    .isian { display: block; width: 100%; margin-top: .3rem; padding: .65rem .9rem; font-size: 1rem; font-weight: 400; border: 1px solid #b8c4d2; border-radius: .6rem; background: #fff; }
+    .banner { position: relative; overflow: hidden; aspect-ratio: 3; background: var(--biru); }
+    .banner img, .banner svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .banner img { animation: napas 16s ease-in-out infinite alternate; }
+    .kilau { position: absolute; inset: -20% auto -20% 0; width: 22%; background: linear-gradient(90deg, transparent, rgb(255 255 255 / .28), transparent); transform: translateX(-160%) skewX(-18deg); animation: sapu 7s ease-in-out 1s infinite; }
+    .kerlip { transform: scale(0); animation: kerlip 4.5s ease-in-out var(--j) infinite; }
+    .debu { opacity: 0; animation: debu 8s linear var(--j) infinite; }
+    @keyframes napas { to { transform: scale(1.025); } }
+    @keyframes sapu { 0% { transform: translateX(-160%) skewX(-18deg); } 35%, 100% { transform: translateX(620%) skewX(-18deg); } }
+    @keyframes kerlip { 0%, 45%, 100% { transform: scale(0) rotate(0); } 22% { transform: scale(var(--u)) rotate(45deg); } }
+    @keyframes debu { 0% { opacity: 0; transform: translateY(0); } 20% { opacity: .8; } 100% { opacity: 0; transform: translateY(-320px); } }
     #panggung video, #panggung iframe, #panggung img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; border: 0; }
     #daftar-video button { display: flex; align-items: center; gap: .85rem; width: 100%; padding: .5rem; border-radius: .65rem; text-align: left; }
     #daftar-video button:hover { background: rgb(255 255 255 / .08); }
@@ -54,7 +65,7 @@
     details.menu > summary { list-style: none; cursor: pointer; }
     details.menu > summary::-webkit-details-marker { display: none; }
     #pesan { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%); z-index: 80; width: min(30rem, calc(100vw - 2rem)); background: var(--biru-tua); color: #fff; padding: .9rem 1.1rem; border-radius: .75rem; font-size: .925rem; line-height: 1.5; white-space: pre-line; box-shadow: 0 10px 30px rgb(0 20 45 / .35); }
-    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } .kilau { display: none; } }
   </style>
 </head>
 <body class="bg-slate-50 min-h-screen flex flex-col">
@@ -84,7 +95,6 @@
         <summary class="flex items-center gap-2 rounded-lg border border-white/25 px-3 py-2 text-sm font-semibold hover:bg-white/10">
           <span id="user-display-name" class="max-w-[7rem] truncate">Pegawai</span>
           <span class="text-yellow-300 whitespace-nowrap"><span id="user-points">0</span> poin</span>
-          <span id="lencana-antrean" class="hidden bg-yellow-400 text-bi-blue rounded-full px-1.5 text-xs font-bold"></span>
           <i class="fa-solid fa-chevron-down text-xs" aria-hidden="true"></i>
         </summary>
         <div class="absolute right-0 top-full mt-2 w-64 bg-white text-slate-800 rounded-xl shadow-xl border border-slate-200 p-2 text-sm">
@@ -93,6 +103,7 @@
             <p class="text-slate-600"><span id="user-display-nip"></span>, <span id="profile-unit"></span></p>
           </div>
           <button onclick="handleUploadClick()" class="w-full text-left px-3 py-2.5 rounded-lg hover:bg-slate-100 font-semibold">Unggah materi</button>
+          <button onclick="toggleGantiModal(true)" class="w-full text-left px-3 py-2.5 rounded-lg hover:bg-slate-100 font-semibold">Ganti password</button>
           <button id="btn-kelola-akun" onclick="toggleAkunModal(true)" class="hidden w-full text-left px-3 py-2.5 rounded-lg hover:bg-slate-100 font-semibold">Kelola akun pegawai</button>
           <button onclick="logoutPegawai()" class="w-full text-left px-3 py-2.5 rounded-lg hover:bg-slate-100 font-semibold text-red-700">Keluar</button>
         </div>
@@ -101,7 +112,23 @@
   </header>
 
   <div id="atas" class="max-w-6xl mx-auto w-full px-4 pt-4 sm:pt-6">
-    <h1><img src="banner-sinau.webp" width="1800" height="600" alt="SINAU: Sharing Ilmu Nambah wawasAn terpadU" class="w-full h-auto rounded-xl sm:rounded-2xl"></h1>
+    <h1 class="banner rounded-xl sm:rounded-2xl">
+      <img src="banner-sinau.webp" width="1800" height="600" alt="SINAU: Sharing Ilmu Nambah wawasAn terpadU">
+      <span class="kilau" aria-hidden="true"></span>
+      <svg viewBox="0 0 1800 600" aria-hidden="true">
+        <defs><path id="k" d="M0-1 .08-.08 1 0 .08 .08 0 1-.08 .08-1 0-.08-.08Z"/></defs>
+        <g fill="#fff6d0">
+          <g transform="translate(592 128)"><use href="#k" class="kerlip" style="--u:38;--j:0s"/></g>
+          <g transform="translate(1072 189)"><use href="#k" class="kerlip" style="--u:54;--j:1.6s"/></g>
+          <g transform="translate(895 440)"><use href="#k" class="kerlip" style="--u:44;--j:3.1s"/></g>
+          <g transform="translate(236 40)"><use href="#k" class="kerlip" style="--u:40;--j:2.3s"/></g>
+          <g transform="translate(1590 462)"><use href="#k" class="kerlip" style="--u:46;--j:.8s"/></g>
+        </g>
+        <g fill="#ffd968">
+          <circle class="debu" cx="180" cy="520" r="4" style="--j:0s"/><circle class="debu" cx="410" cy="560" r="3" style="--j:2.5s"/><circle class="debu" cx="700" cy="540" r="3.5" style="--j:5s"/><circle class="debu" cx="1010" cy="560" r="3" style="--j:1.2s"/><circle class="debu" cx="1300" cy="530" r="4" style="--j:3.8s"/><circle class="debu" cx="1500" cy="560" r="3" style="--j:6.2s"/><circle class="debu" cx="1690" cy="420" r="3.5" style="--j:4.4s"/>
+        </g>
+      </svg>
+    </h1>
     <div class="py-6 sm:py-8 flex flex-col md:flex-row md:items-center justify-between gap-5">
       <div class="max-w-2xl">
         <p class="text-2xl sm:text-3xl font-extrabold leading-tight text-bi-blue">Ilmu rekan sekantor, siap kamu pelajari.</p>
@@ -257,39 +284,67 @@
     </div>
   </div>
 
-  <!-- Masuk: akun Google, lalu NIP sekali, lalu persetujuan admin -->
+  <!-- Masuk: NIP dan password -->
   <div id="login-modal" role="dialog" aria-modal="true" aria-labelledby="login-judul" class="fixed inset-0 bg-slate-900/60 hidden z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
       <div class="flex justify-between items-start gap-4">
         <h3 id="login-judul" class="text-xl font-extrabold text-bi-blue">Masuk ke SINAU</h3>
         <button onclick="toggleLoginModal(false)" aria-label="Tutup" class="p-2 -m-2 text-slate-500 hover:text-slate-800"><i class="fa-solid fa-xmark text-lg" aria-hidden="true"></i></button>
       </div>
-
-      <div data-langkah="google">
-        <p class="mt-2 text-slate-600">Pakai akun Google milikmu sendiri. SINAU tidak menyimpan password.</p>
-        <button id="btn-google" onclick="masukGoogle()" class="tombol tombol-biru w-full mt-5"><i class="fa-brands fa-google" aria-hidden="true"></i> Masuk dengan Google</button>
-        <p class="mt-4 text-sm text-slate-600">Tanpa masuk pun kamu tetap bisa membaca materi dan mencoba kuis, hanya poinnya tidak dicatat.</p>
-      </div>
-
-      <form data-langkah="nip" id="form-nip" class="hidden">
-        <p class="mt-2 text-slate-600">Akun <strong data-email class="break-all"></strong> belum terhubung ke data pegawai. Cukup sekali ini saja.</p>
-        <label class="block mt-5 font-semibold text-sm">NIP kamu
-          <input id="daftar-nip" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" required title="NIP terdiri dari 5 angka" class="mt-1 w-full px-3.5 py-2.5 text-base border border-slate-300 rounded-lg">
+      <form id="form-login" class="mt-4 space-y-4">
+        <label class="block font-semibold text-sm">NIP
+          <input id="login-nip" autocomplete="username" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" required title="NIP terdiri dari 5 angka" class="isian">
         </label>
-        <button class="tombol tombol-biru w-full mt-4">Minta persetujuan admin</button>
-        <button type="button" onclick="keluarAkun()" class="w-full mt-2 py-2.5 text-sm font-semibold text-bi-blue underline underline-offset-4">Pakai akun Google lain</button>
+        <label class="block font-semibold text-sm">Password
+          <input id="login-password" type="password" autocomplete="current-password" required class="isian">
+        </label>
+        <p id="login-galat" role="alert" class="text-sm font-semibold text-red-700" hidden></p>
+        <button id="btn-login" class="tombol tombol-biru w-full">Masuk</button>
       </form>
+      <button onclick="toggleLupaModal(true)" class="mt-2 w-full py-2.5 text-sm font-semibold text-bi-blue underline underline-offset-4">Lupa password?</button>
+      <p class="mt-2 text-sm text-slate-600">Tanpa masuk pun kamu bisa membaca materi dan mencoba kuis, hanya poinnya tidak dicatat.</p>
+    </div>
+  </div>
 
-      <div data-langkah="menunggu" class="hidden">
-        <p class="mt-2 text-slate-600">Permintaan untuk <strong data-nama></strong> sudah terkirim. Kamu otomatis masuk begitu admin menyetujui.</p>
-        <button onclick="batalDaftar()" class="tombol tombol-garis w-full mt-5">NIP salah, ulangi</button>
-        <button onclick="keluarAkun()" class="w-full mt-2 py-2.5 text-sm font-semibold text-bi-blue underline underline-offset-4">Pakai akun Google lain</button>
+  <!-- Lupa password: hubungi admin -->
+  <div id="lupa-modal" role="dialog" aria-modal="true" aria-labelledby="lupa-judul" class="fixed inset-0 bg-slate-900/60 hidden z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex justify-between items-start gap-4">
+        <h3 id="lupa-judul" class="text-xl font-extrabold text-bi-blue">Lupa password</h3>
+        <button onclick="toggleLupaModal(false)" aria-label="Tutup" class="p-2 -m-2 text-slate-500 hover:text-slate-800"><i class="fa-solid fa-xmark text-lg" aria-hidden="true"></i></button>
       </div>
+      <p class="mt-2 text-slate-600">Isi NIP, lalu pilih admin. Pesan WhatsApp-nya sudah disiapkan. Setelah direset, kamu masuk lagi dengan password awal.</p>
+      <label class="block mt-4 font-semibold text-sm">NIP
+        <input id="lupa-nip" inputmode="numeric" maxlength="5" class="isian">
+      </label>
+      <div class="mt-4 grid gap-2">
+        <button onclick="mintaReset('mochtar')" class="tombol tombol-garis w-full"><i class="fa-brands fa-whatsapp text-emerald-700 text-lg" aria-hidden="true"></i> Admin Mochtar</button>
+        <button onclick="mintaReset('bayu')" class="tombol tombol-garis w-full"><i class="fa-brands fa-whatsapp text-emerald-700 text-lg" aria-hidden="true"></i> Admin Bayu</button>
+      </div>
+    </div>
+  </div>
 
-      <div data-langkah="nonaktif" class="hidden">
-        <p class="mt-2 text-slate-600">Akun ini dinonaktifkan. Hubungi admin SINAU bila ini keliru.</p>
-        <button onclick="keluarAkun()" class="tombol tombol-garis w-full mt-5">Pakai akun Google lain</button>
+  <!-- Ganti password -->
+  <div id="ganti-modal" role="dialog" aria-modal="true" aria-labelledby="ganti-judul" class="fixed inset-0 bg-slate-900/60 hidden z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex justify-between items-start gap-4">
+        <h3 id="ganti-judul" class="text-xl font-extrabold text-bi-blue">Ganti password</h3>
+        <button onclick="toggleGantiModal(false)" aria-label="Tutup" class="p-2 -m-2 text-slate-500 hover:text-slate-800"><i class="fa-solid fa-xmark text-lg" aria-hidden="true"></i></button>
       </div>
+      <p id="ganti-admin" class="mt-2 text-sm text-red-700 font-semibold" hidden>Akun admin jangan memakai password awal, karena semua orang tahu.</p>
+      <form id="form-ganti" class="mt-4 space-y-4">
+        <label class="block font-semibold text-sm">Password sekarang
+          <input id="ganti-lama" type="password" autocomplete="current-password" required class="isian">
+        </label>
+        <label class="block font-semibold text-sm">Password baru, minimal 8 karakter
+          <input id="ganti-baru" type="password" autocomplete="new-password" minlength="8" required class="isian">
+        </label>
+        <label class="block font-semibold text-sm">Ulangi password baru
+          <input id="ganti-ulang" type="password" autocomplete="new-password" minlength="8" required class="isian">
+        </label>
+        <p id="ganti-galat" role="alert" class="text-sm font-semibold text-red-700" hidden></p>
+        <button id="btn-ganti" class="tombol tombol-biru w-full">Simpan password baru</button>
+      </form>
     </div>
   </div>
 
@@ -300,7 +355,10 @@
         <h3 id="akun-judul" class="text-xl font-extrabold text-bi-blue">Akun pegawai</h3>
         <button onclick="toggleAkunModal(false)" aria-label="Tutup" class="p-2 -m-2 text-slate-500 hover:text-slate-800"><i class="fa-solid fa-xmark text-lg" aria-hidden="true"></i></button>
       </div>
-      <p class="mt-2 text-sm text-slate-600">Pastikan langsung ke orangnya bahwa alamat Google itu miliknya sebelum menyetujui. Siapa pun bisa mengetik NIP orang lain.</p>
+      <p class="mt-2 text-sm text-slate-600">Reset mengembalikan akun ke password awal. Pastikan yang meminta memang orangnya.</p>
+      <label class="block mt-4 font-semibold text-sm">Cari nama atau NIP
+        <input id="cari-akun" type="search" oninput="renderDaftarAkun()" class="isian">
+      </label>
       <div id="daftar-akun" class="mt-4"></div>
     </div>
   </div>
@@ -541,7 +599,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, increment, setDoc, getDoc, query, where, getDocs, arrayUnion, arrayRemove, serverTimestamp, writeBatch } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import { getAuth, EmailAuthProvider, signInWithEmailAndPassword, createUserWithEmailAndPassword, reauthenticateWithCredential, updatePassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCot0XGB8--jZrEd_AkC51CbT_UCTTLUpc",
@@ -969,99 +1027,120 @@
       }
     };
 
-    // MASUK DENGAN GOOGLE
+    // MASUK DENGAN NIP DAN PASSWORD
+    // Password disimpan Firebase Auth, bukan Firestore. Firebase Auth butuh alamat email, jadi tiap
+    // akun memakai alamat buatan "<nip>-<kode>@sinau.invalid". Reset oleh admin mengganti kodenya,
+    // sehingga akun lama tidak berlaku dan pegawai mulai lagi dari password awal.
     // Hak akses sebenarnya ditegakkan oleh firestore.rules; kode di sini hanya mengatur tampilan.
-    let akunAuth = null;
-    let akunDoc = null;
+    const PASSWORD_AWAL = "sinaubareng";
+    const emailAkun = (nip, kode) => `${nip}-${kode}@sinau.invalid`;
     let berhentiAkun = null;
-    let berhentiAntrean = null;
-    let daftarAkun = [];
+    let berhentiDaftar = null;
+    let dataAkun = new Map();
+    let sedangMasuk = false;
 
     function cariPegawai(nip) {
       return DATA_PEGAWAI.find(p => p.nip === nip);
     }
 
-    function tampilLangkahLogin() {
-      const langkah = !akunAuth ? 'google' : !akunDoc ? 'nip' : akunDoc.status === 'nonaktif' ? 'nonaktif' : 'menunggu';
-      document.querySelectorAll('[data-langkah]').forEach(el => el.classList.toggle('hidden', el.dataset.langkah !== langkah));
-      document.querySelector('[data-email]').textContent = akunAuth?.email || '';
-      document.querySelector('[data-nama]').textContent = akunDoc ? `${akunDoc.nama} (${akunDoc.nip})` : '';
+    function tampilGalat(id, teks) {
+      const el = document.getElementById(id);
+      el.textContent = teks;
+      el.hidden = !teks;
     }
 
-    window.masukGoogle = async function() {
-      const btn = document.getElementById('btn-google');
-      btn.disabled = true;
-      try {
-        const penyedia = new GoogleAuthProvider();
-        penyedia.setCustomParameters({ prompt: 'select_account' });
-        await signInWithPopup(auth, penyedia);
-      } catch (err) {
-        console.error("Error Login Google:", err);
-        if (err.code === 'auth/popup-blocked') alert("Browser memblokir jendela Google. Izinkan pop-up untuk situs ini, lalu coba lagi.");
-        else if (err.code !== 'auth/popup-closed-by-user' && err.code !== 'auth/cancelled-popup-request') alert("Belum berhasil masuk. Kalau kamu membuka SINAU dari dalam aplikasi lain, buka lewat Chrome atau Safari lalu coba lagi.");
-      } finally {
-        btn.disabled = false;
-      }
-    };
-
-    window.keluarAkun = () => signOut(auth);
-
-    window.batalDaftar = async function() {
-      try {
-        await deleteDoc(doc(db, "akun", akunAuth.uid));
-      } catch (err) {
-        console.error("Error Batal Daftar:", err);
-        alert("Permintaan belum bisa dibatalkan. Coba lagi.");
-      }
-    };
-
-    document.getElementById('form-nip').addEventListener('submit', async (e) => {
+    document.getElementById('form-login').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const pegawai = cariPegawai(document.getElementById('daftar-nip').value.trim());
-      if (!pegawai || pegawai.nip === TAMU.nip) {
-        alert("NIP itu tidak ada di data pegawai KPwBI Jember. Periksa lagi, atau hubungi admin.");
+      const nip = document.getElementById('login-nip').value.trim();
+      const password = document.getElementById('login-password').value;
+      const btn = document.getElementById('btn-login');
+      tampilGalat('login-galat', '');
+      if (!cariPegawai(nip) || nip === TAMU.nip) {
+        tampilGalat('login-galat', 'NIP itu tidak ada di data pegawai KPwBI Jember.');
         return;
       }
+
+      btn.disabled = true;
+      sedangMasuk = true;
       try {
-        await setDoc(doc(db, "akun", akunAuth.uid), {
-          nip: pegawai.nip, nama: pegawai.nama, email: akunAuth.email, status: 'menunggu', dibuat: serverTimestamp()
-        });
+        const ref = doc(db, "akun", nip);
+        const snap = await getDoc(ref);
+        const akun = snap.exists() ? snap.data() : { uid: null, kode: '0' };
+        const email = emailAkun(nip, akun.kode);
+
+        if (akun.uid) {
+          await signInWithEmailAndPassword(auth, email, password);
+        } else {
+          // Masuk pertama kali, atau baru direset admin
+          if (password !== PASSWORD_AWAL) {
+            tampilGalat('login-galat', 'Sistem login baru saja diperbarui atau akunmu baru direset. Masuk dulu dengan password awal dari admin.');
+            return;
+          }
+          let hasil;
+          try {
+            hasil = await createUserWithEmailAndPassword(auth, email, password);
+          } catch (err) {
+            if (err.code !== 'auth/email-already-in-use') throw err;
+            hasil = await signInWithEmailAndPassword(auth, email, password);
+          }
+          if (snap.exists()) await updateDoc(ref, { uid: hasil.user.uid });
+          else await setDoc(ref, { uid: hasil.user.uid, kode: '0', peran: 'pegawai' });
+        }
+
+        document.getElementById('form-login').reset();
+        toggleLoginModal(false);
+        pantauAkun(auth.currentUser);
+        if (password === PASSWORD_AWAL) {
+          if (akun.peran === 'admin') {
+            document.getElementById('ganti-admin').hidden = false;
+            toggleGantiModal(true);
+          } else {
+            alert("Kamu masih memakai password awal. Bisa diganti kapan saja lewat menu namamu.");
+          }
+        }
       } catch (err) {
-        console.error("Error Daftar:", err);
-        alert("Permintaan belum terkirim. Coba lagi.");
+        console.error("Error Login:", err.code || err);
+        tampilGalat('login-galat',
+          err.code === 'auth/too-many-requests' ? 'Terlalu banyak percobaan. Tunggu beberapa menit, lalu coba lagi.'
+          : err.code === 'auth/network-request-failed' || err.code === 'unavailable' ? 'Tidak ada koneksi. Periksa internetmu, lalu coba lagi.'
+          : ['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found', 'auth/invalid-login-credentials'].includes(err.code) ? 'Password salah. Kalau lupa, minta admin meresetnya.'
+          : 'Belum berhasil masuk. Coba lagi, atau hubungi admin.');
+      } finally {
+        sedangMasuk = false;
+        btn.disabled = false;
       }
     });
 
     onAuthStateChanged(auth, (pengguna) => {
+      if (!sedangMasuk) pantauAkun(pengguna);
+    });
+
+    function pantauAkun(pengguna) {
       berhentiAkun?.();
       berhentiAkun = null;
-      akunAuth = pengguna;
-      akunDoc = null;
       if (!pengguna) {
-        terapkanAkun();
+        terapkanAkun(TAMU);
         return;
       }
-      berhentiAkun = onSnapshot(doc(db, "akun", pengguna.uid), (snap) => {
-        akunDoc = snap.exists() ? snap.data() : null;
-        terapkanAkun();
+      const nip = pengguna.email.split('-')[0];
+      berhentiAkun = onSnapshot(doc(db, "akun", nip), (snap) => {
+        const akun = snap.data();
+        if (akun?.uid !== pengguna.uid) {
+          alert("Akunmu baru direset admin. Masuk lagi dengan password awal.");
+          signOut(auth);
+          return;
+        }
+        terapkanAkun({ ...(cariPegawai(nip) || { nip, nama: nip, unit: '-' }), peran: akun.peran });
       }, (err) => {
         console.error("Error Akun:", err);
         alert("Data akunmu belum bisa dibaca. Muat ulang halaman ini.");
       });
-    });
+    }
 
-    function terapkanAkun() {
+    function terapkanAkun(pengguna) {
       const sebelumnya = currentUser.nip;
-      if (akunDoc?.status === 'aktif') {
-        const data = cariPegawai(akunDoc.nip) || { nip: akunDoc.nip, nama: akunDoc.nama, unit: '-', pangkat: 'Pegawai' };
-        currentUser = { ...data, peran: akunDoc.peran || 'pegawai' };
-        toggleLoginModal(false);
-      } else {
-        currentUser = TAMU;
-        tampilLangkahLogin();
-        if (akunAuth) toggleLoginModal(true);
-      }
-      pantauAntrean();
+      currentUser = pengguna;
+      pantauDaftarAkun();
       updateUIForLogin();
       renderPapan();
       if (currentUser.nip !== sebelumnya) {
@@ -1070,72 +1149,120 @@
       }
     }
 
+    // LUPA PASSWORD
+    window.toggleLupaModal = function(show) {
+      document.getElementById('lupa-modal').classList.toggle('hidden', !show);
+      if (!show) return;
+      toggleLoginModal(false);
+      document.getElementById('lupa-nip').value = document.getElementById('login-nip').value;
+    };
+
+    window.mintaReset = function(admin) {
+      const pegawai = cariPegawai(document.getElementById('lupa-nip').value.trim());
+      if (!pegawai || pegawai.nip === TAMU.nip) {
+        alert("Isi NIP kamu dulu dengan benar.");
+        return;
+      }
+      const teks = `Halo Admin SINAU, saya ${pegawai.nama} (NIP ${pegawai.nip}) lupa password SINAU. Mohon dibantu reset. Terima kasih.`;
+      window.open(`https://wa.me/${ADMIN_WA_NUMBERS[admin]}?text=${encodeURIComponent(teks)}`, '_blank', 'noopener');
+      toggleLupaModal(false);
+    };
+
+    // GANTI PASSWORD
+    window.toggleGantiModal = function(show) {
+      document.getElementById('ganti-modal').classList.toggle('hidden', !show);
+      if (!show) {
+        document.getElementById('form-ganti').reset();
+        document.getElementById('ganti-admin').hidden = true;
+        tampilGalat('ganti-galat', '');
+      }
+    };
+
+    document.getElementById('form-ganti').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const [lama, baru, ulang] = ['ganti-lama', 'ganti-baru', 'ganti-ulang'].map(id => document.getElementById(id).value);
+      const galat = baru !== ulang ? 'Password baru dan ulangannya belum sama.'
+        : baru === PASSWORD_AWAL ? 'Pilih password selain password awal.' : '';
+      tampilGalat('ganti-galat', galat);
+      if (galat) return;
+
+      const btn = document.getElementById('btn-ganti');
+      btn.disabled = true;
+      try {
+        await reauthenticateWithCredential(auth.currentUser, EmailAuthProvider.credential(auth.currentUser.email, lama));
+        await updatePassword(auth.currentUser, baru);
+        toggleGantiModal(false);
+        alert("Password sudah diganti.");
+      } catch (err) {
+        console.error("Error Ganti Password:", err.code || err);
+        tampilGalat('ganti-galat',
+          ['auth/invalid-credential', 'auth/wrong-password', 'auth/invalid-login-credentials'].includes(err.code) ? 'Password sekarang salah.'
+          : err.code === 'auth/too-many-requests' ? 'Terlalu banyak percobaan. Tunggu beberapa menit, lalu coba lagi.'
+          : 'Password belum tersimpan. Coba lagi.');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
     // KELOLA AKUN (ADMIN)
-    function pantauAntrean() {
+    window.toggleAkunModal = (show) => document.getElementById('akun-modal').classList.toggle('hidden', !show);
+
+    function pantauDaftarAkun() {
       if (!isSuperAdmin()) {
-        berhentiAntrean?.();
-        berhentiAntrean = null;
-        daftarAkun = [];
+        berhentiDaftar?.();
+        berhentiDaftar = null;
+        dataAkun = new Map();
         toggleAkunModal(false);
         return;
       }
-      if (berhentiAntrean) return;
-      berhentiAntrean = onSnapshot(collection(db, "akun"), (snap) => {
-        daftarAkun = snap.docs.map(d => ({ uid: d.id, ...d.data() }));
+      if (berhentiDaftar) return;
+      berhentiDaftar = onSnapshot(collection(db, "akun"), (snap) => {
+        dataAkun = new Map(snap.docs.map(d => [d.id, d.data()]));
         renderDaftarAkun();
       }, (err) => console.error("Error Daftar Akun:", err));
     }
 
-    function renderDaftarAkun() {
-      const urutan = { menunggu: 0, aktif: 1, nonaktif: 2 };
-      const label = { menunggu: 'Menunggu', aktif: 'Aktif', nonaktif: 'Nonaktif' };
-      const antre = daftarAkun.filter(a => a.status === 'menunggu').length;
-      const lencana = document.getElementById('lencana-antrean');
-      lencana.textContent = antre;
-      lencana.title = `${antre} akun menunggu persetujuan`;
-      lencana.classList.toggle('hidden', !antre);
-
-      const daftar = [...daftarAkun].sort((a, b) => urutan[a.status] - urutan[b.status] || a.nama.localeCompare(b.nama));
-      document.getElementById('daftar-akun').innerHTML = daftar.map(a => {
-        const saya = a.uid === akunAuth.uid;
-        const kembar = a.status === 'menunggu' && daftarAkun.some(b => b.uid !== a.uid && b.nip === a.nip);
-        const nama = cariPegawai(a.nip)?.nama || 'NIP tidak ada di data pegawai';
-        const uid = esc(a.uid);
-        const tombol = saya ? '' : a.status === 'aktif'
-          ? `<button onclick="ubahAkun('${uid}', { peran: '${a.peran === 'admin' ? 'pegawai' : 'admin'}' })" class="tombol tombol-garis">${a.peran === 'admin' ? 'Cabut admin' : 'Jadikan admin'}</button>
-             <button onclick="ubahAkun('${uid}', { status: 'nonaktif' })" class="tombol tombol-garis">Nonaktifkan</button>`
-          : `<button onclick="ubahAkun('${uid}', { status: 'aktif' })" class="tombol tombol-biru">${a.status === 'menunggu' ? 'Setujui' : 'Aktifkan'}</button>
-             <button onclick="hapusAkun('${uid}')" class="tombol tombol-garis">${a.status === 'menunggu' ? 'Tolak' : 'Hapus'}</button>`;
+    window.renderDaftarAkun = function() {
+      const cari = document.getElementById('cari-akun').value.trim().toLowerCase();
+      const daftar = DATA_PEGAWAI
+        .filter(p => p.nip !== TAMU.nip && (p.nama.toLowerCase().includes(cari) || p.nip.includes(cari)))
+        .sort((a, b) => a.nama.localeCompare(b.nama));
+      document.getElementById('daftar-akun').innerHTML = daftar.map(p => {
+        const akun = dataAkun.get(p.nip);
+        const admin = akun?.peran === 'admin';
+        const status = akun?.uid ? (admin ? 'Admin' : 'Aktif') : akun ? 'Sudah direset, belum masuk lagi' : 'Belum pernah masuk';
+        const tombol = p.nip === currentUser.nip ? '' : `
+          ${akun?.uid ? `<button onclick="ubahPeran('${p.nip}', '${admin ? 'pegawai' : 'admin'}')" class="tombol tombol-garis">${admin ? 'Cabut admin' : 'Jadikan admin'}</button>` : ''}
+          <button onclick="resetPassword('${p.nip}')" class="tombol tombol-garis">Reset password</button>`;
         return `
-          <div class="py-4 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
-            <div class="min-w-0 text-sm">
-              <p class="font-bold text-bi-blue">${esc(nama)} <span class="font-normal text-slate-600">(${esc(a.nip)})</span></p>
-              <p class="break-all">${esc(a.email)}</p>
-              <p class="text-slate-600">${label[a.status]}${a.peran === 'admin' ? ', admin' : ''}${saya ? ', akunmu' : ''}</p>
-              ${kembar ? '<p class="text-red-700 font-semibold">NIP ini sudah dipakai akun lain. Periksa dulu.</p>' : ''}
-            </div>
-            <div class="flex gap-2 shrink-0">${tombol}</div>
+          <div class="py-3 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
+            <div class="text-sm"><p class="font-bold text-bi-blue">${esc(namaRapi(p.nama))}</p><p class="text-slate-600">${p.nip}, ${status}${p.nip === currentUser.nip ? ', akunmu' : ''}</p></div>
+            <div class="flex flex-wrap gap-2 shrink-0">${tombol}</div>
           </div>`;
-      }).join('') || '<p class="text-slate-600">Belum ada akun.</p>';
-    }
+      }).join('') || '<p class="text-slate-600">Tidak ada yang cocok.</p>';
+    };
 
-    window.toggleAkunModal = (show) => document.getElementById('akun-modal').classList.toggle('hidden', !show);
-
-    window.ubahAkun = async function(uid, perubahan) {
+    window.resetPassword = async function(nip) {
+      const nama = namaRapi(cariPegawai(nip).nama);
+      if (!confirm(`Reset password ${nama}? Orangnya akan keluar dan masuk lagi dengan password awal.`)) return;
       try {
-        await updateDoc(doc(db, "akun", uid), perubahan);
+        const kode = [...crypto.getRandomValues(new Uint8Array(6))].map(b => b.toString(16).padStart(2, '0')).join('');
+        await setDoc(doc(db, "akun", nip), { uid: null, kode, peran: 'pegawai' });
+        alert(`Password ${nama} sudah direset ke password awal.`);
       } catch (err) {
-        console.error("Error Ubah Akun:", err);
-        alert("Perubahan akun belum tersimpan. Coba lagi.");
+        console.error("Error Reset:", err);
+        alert("Reset belum berhasil. Coba lagi.");
       }
     };
 
-    window.hapusAkun = async function(uid) {
+    window.ubahPeran = async function(nip, peran) {
+      const nama = namaRapi(cariPegawai(nip).nama);
+      if (!confirm(peran === 'admin' ? `Jadikan ${nama} admin? Admin bisa mengubah semua materi dan mereset akun.` : `Cabut peran admin ${nama}?`)) return;
       try {
-        await deleteDoc(doc(db, "akun", uid));
+        await updateDoc(doc(db, "akun", nip), { peran });
       } catch (err) {
-        console.error("Error Hapus Akun:", err);
-        alert("Akun belum terhapus. Coba lagi.");
+        console.error("Error Ubah Peran:", err);
+        alert("Peran belum berubah. Coba lagi.");
       }
     };
 
